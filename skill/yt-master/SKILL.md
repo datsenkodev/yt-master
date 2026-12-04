@@ -1,66 +1,70 @@
 ---
 name: yt-master
 description: >-
-  One link in, scheduled clips out. Give a YouTube video URL (your own video) and get clip candidates
-  cut to 9:16, with titles, descriptions and tags, a proposed posting slot for each, and then, after the
-  user confirms, schedule them in Postiz. Use for "turn this video into shorts and schedule them",
-  "clip this and post it", "yt-master <url>", or any request to take a long video all the way to
-  scheduled uploads.
+  One video in, scheduled YouTube Shorts out. Give a video file you own. The skill transcribes it,
+  picks highlights, cuts them to 9:16 with burned-in subtitles, writes titles and descriptions, plans
+  posting times, and after one confirmation uploads them to YouTube as private videos with a scheduled
+  publish time. Use for "turn this video into shorts and post them", "clip this and schedule it",
+  "yt-master <file>".
 ---
 
 # yt-master
 
-One link in. Clips out, scheduled after one confirmation. Nothing is scheduled without a "yes".
+One video in. Scheduled Shorts out. Nothing uploads without a "yes".
 
-Scripts live in `scripts/` next to this file. Set `YT_PY` to the Python that has ClipsAI and yt-dlp installed (default `python3`). Use `RUN=runs/<short-name>` for each job.
+Scripts live in `scripts/` next to this file. Use `YT_PY` for the Python with faster-whisper and yt-dlp
+installed (default `python3`). Use `RUN=runs/<short-name>` for each job.
 
 ## Before you start
 
 1. **Rights.** Ask once: "Is this video yours, or do you have rights to clip it?" If no, stop.
-2. **Setup check.** Run `"$YT_PY" scripts/pipeline.py --help`. If ClipsAI is missing, say so and
-   stop. Setup is in the README. Scheduling needs `POSTIZ_API_URL` and `POSTIZ_API_KEY` set.
-3. **Voice.** If `~/.claude/youtube/voice.md` exists, read it. Every title and description follows it.
+2. **Setup check.** `"$YT_PY" scripts/transcribe.py --help`. If it fails, say so and stop.
+3. **Voice.** If `~/.claude/youtube/voice.md` exists, read it. Titles and descriptions follow it.
+4. **Upload credentials.** Uploading needs `~/.config/yt-master/youtube.json`, which the user creates
+   on their own machine with `scripts/auth_youtube.py`. Do not ask for the secret in chat. If the file
+   is missing, finish steps 1-6 and stop before upload.
 
 ## Steps (run them yourself, do not ask between steps)
 
-1. **Ingest:** `"$YT_PY" scripts/pipeline.py ingest "<url>" --run $RUN`
-   Produces `source.mp4` and `meta.json`.
-2. **Find clips:** `"$YT_PY" scripts/pipeline.py clips --run $RUN --max 8`
-   Produces `clips.json` (ClipsAI transcript-based clip finding). Drop any clip under 20 seconds.
-   Keep the clip whose first sentence can stand alone as a hook.
-3. **Cut:** `"$YT_PY" scripts/pipeline.py cut --run $RUN`
-   Produces `out/clip_NN.mp4` at 1080x1920.
-4. **Package each clip.** For each kept clip, read its transcript span and write:
-   - a hook check using `/yt-script` (run the hook through `hookscore.py`),
-   - a title and thumbnail-text pair using `/yt-package`,
-   - a description and tags using `/yt-seo`, kept under YouTube's 500-character tag limit.
-5. **Propose a schedule.** Use `/yt-plan` for slots: three Shorts a week at most, not daily.
-6. **Show the user one table and ask: "ship it, or change it?"** Columns: clip, timecodes, hook score,
-   title, slot. Also list the first 2 lines of each description. Do not schedule anything yet.
+1. **Ingest:** `"$YT_PY" scripts/pipeline.py ingest "<file-or-url>" --run $RUN`
+   Produces `source.mp4`. A local file is the reliable path. YouTube URLs can be blocked by the sandbox.
+2. **Transcribe:** `"$YT_PY" scripts/transcribe.py --run $RUN --model base --language en`
+   Produces `transcript.json` with word timings. Use `small` for better accuracy if it is worth the wait.
+3. **Highlights:** `"$YT_PY" scripts/highlights.py --run $RUN --n 8 --min 20 --max 60`
+   Produces `candidates.json`. Read each candidate's preview. Drop weak hooks, merge duplicates, and
+   adjust start and end to sentence boundaries. Save the kept ones as `$RUN/clips.json`:
+   `[{"id": "clip_01", "start": 12.3, "end": 58.1}, ...]`. Keep 3-8 clips.
+4. **Render:** `"$YT_PY" scripts/render.py --run $RUN`
+   Produces `out/clip_NN.mp4` at 1080x1920 with burned-in subtitles and `out/clip_NN.ass`.
+   Open one frame of each clip to check the subtitles are readable before going on.
+5. **Write metadata.** For each clip, write `$RUN/metadata.json`:
+   `{"clip_01": {"title": "...", "description": "...", "tags": ["..."]}}`.
+   Use `/yt-package` for the title, `/yt-seo` for the description and tags, `/yt-script` to check the hook.
+   Title max 100 characters. Tags max 500 characters combined. Never invent a number or testimonial.
+6. **Plan.** `"$YT_PY" scripts/plan.py --run $RUN --metadata $RUN/metadata.json --tz <zone> --days mon,wed,fri --time 18:00`
+   Ask the user for their time zone if you do not know it. Writes `plan.json` with `"approved": false`.
+   Use `/yt-plan` for slot advice: at most three Shorts a week.
+7. **Show one table and ask "ship it, or change it?"** Columns: clip, timecodes, title, publish time
+   (their local time). Do not upload anything yet.
 
 ## After the user says yes
 
-7. Write `$RUN/plan.json` with `"approved": true`, one entry per confirmed clip, and the
-   `integration_id` for each channel. To find channel ids, run
-   `"$YT_PY" scripts/schedule.py integrations` (needs the Postiz env vars). If several channels are
-   connected, ask which one.
-8. **Dry run:** `"$YT_PY" scripts/schedule.py plan --run $RUN`. Show the output to the user in one
-   short block.
-9. **Send:** `"$YT_PY" scripts/schedule.py plan --run $RUN --send`. Report each post id and time.
-   Postiz publishes at the scheduled time. Nothing else is needed from the user.
+8. Set `"approved": true` in `$RUN/plan.json`. Only do this for a "yes" the user gave in this conversation.
+9. **Dry run:** `"$YT_PY" scripts/publish_youtube.py --run $RUN`. Show the output in one short block.
+10. **Send:** `"$YT_PY" scripts/publish_youtube.py --run $RUN --send`. Report each video link and publish time.
+    Stop at the first failure and show the error. Do not retry blindly.
 
 ## Rules
 
-- Never run `--send` without `"approved": true` that the user gave in this conversation.
-- Default visibility is `unlisted`. Change it only if the user asks.
-- Never invent a number, statistic or testimonial in a title or description.
-- If a step fails, show the error and stop. Do not retry a failed upload blindly.
-- Clip quality: the centre crop is fast but can cut off a second speaker. If the video is an
-  interview, say so and offer ClipsAI speaker-tracked resize, which needs a Hugging Face token.
+- Uploads are always private until `publish_at`. YouTube makes them public then. Do not change this.
+- Never run `--send` unless `plan.json` says `"approved": true` and the user said yes in this conversation.
+- Never print or paste the contents of `~/.config/yt-master/youtube.json`.
+- Each upload costs about 1,600 of the default 10,000 daily API units. Warn if a plan has more than five uploads.
 
 ## Known limits
 
-- ClipsAI works best on talking-head, narrative video. Screen recordings and b-roll-heavy videos
-  give weaker clips.
-- Transcription is slow on CPU. A 30-minute video can take a long time without a GPU.
-- Postiz must be deployed separately (Docker or a VPS). This skill only calls its public API.
+- Transcription runs on CPU. A 30-minute video can take several minutes with `base`.
+- The centre crop can cut off a second speaker. For interviews, say so; speaker tracking is not built yet.
+- Google expires refresh tokens for apps left in "Testing" after about 7 days, so the user must re-run
+  `auth_youtube.py` weekly. Moving the app to "In production" stops that, but `youtube.upload` is a
+  sensitive scope, so Google may ask for verification. Check the current rules before relying on it.

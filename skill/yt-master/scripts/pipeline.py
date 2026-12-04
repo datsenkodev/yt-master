@@ -37,51 +37,11 @@ def ingest(a):
     print("ingested:", src)
 
 
-def clips(a):
-    # Import here so `ingest` and `cut` work without the heavy ClipsAI stack.
-    from clipsai import ClipFinder, Transcriber
-    src = os.path.join(a.run, "source.mp4")
-    transcription = Transcriber().transcribe(audio_file_path=os.path.abspath(src))
-    transcription.store_as_json_file(os.path.join(a.run, "transcript.json"))
-    found = ClipFinder(min_clip_duration=a.min, max_clip_duration=a.max_len).find_clips(transcription=transcription)
-    found = list(found)[: a.max]
-    out = []
-    for i, c in enumerate(found, 1):
-        out.append({"id": f"clip_{i:02d}", "start": round(float(c.start_time), 2), "end": round(float(c.end_time), 2)})
-    with open(os.path.join(a.run, "clips.json"), "w") as fh:
-        json.dump(out, fh, indent=2)
-    print(f"{len(out)} clip candidates -> {os.path.join(a.run, 'clips.json')}")
-
-
-def cut(a):
-    if not shutil.which("ffmpeg"):
-        sys.exit("ffmpeg not found")
-    src = os.path.join(a.run, "source.mp4")
-    outdir = os.path.join(a.run, "out")
-    os.makedirs(outdir, exist_ok=True)
-    with open(os.path.join(a.run, "clips.json")) as fh:
-        clips = json.load(fh)
-    for c in clips:
-        dst = os.path.join(outdir, c["id"] + ".mp4")
-        # 9:16 centre crop, 1080x1920. Simple and fast; for speaker-tracked reframing use ClipsAI resize.
-        vf = "crop='min(iw,ih*9/16)':'min(ih,iw*16/9)',scale=1080:1920,setsar=1"
-        run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(c["start"]), "-to", str(c["end"]),
-             "-i", src, "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-             "-c:a", "aac", "-b:a", "128k", dst])
-        c["file"] = dst
-    with open(os.path.join(a.run, "clips.json"), "w") as fh:
-        json.dump(clips, fh, indent=2)
-    print("cut", len(clips), "clips into", outdir)
-
 
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
     i = sub.add_parser("ingest"); i.add_argument("url"); i.add_argument("--run", required=True); i.set_defaults(f=ingest)
-    c = sub.add_parser("clips"); c.add_argument("--run", required=True)
-    c.add_argument("--max", type=int, default=8); c.add_argument("--min", type=int, default=20)
-    c.add_argument("--max-len", type=int, default=60); c.set_defaults(f=clips)
-    k = sub.add_parser("cut"); k.add_argument("--run", required=True); k.set_defaults(f=cut)
     a = p.parse_args(); a.f(a)
 
 
