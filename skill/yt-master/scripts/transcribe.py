@@ -13,8 +13,9 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--run", required=True)
     p.add_argument("--model", default="base", help="tiny | base | small | medium (bigger = slower, more accurate)")
-    p.add_argument("--language", default=None, help="e.g. en; omit to auto-detect")
+    p.add_argument("--language", default="en", help="default en; pass another code or omit with --language auto")
     a = p.parse_args()
+    lang = None if a.language == "auto" else a.language
 
     from faster_whisper import WhisperModel
 
@@ -23,7 +24,7 @@ def main():
         raise SystemExit(f"missing {src}: run ingest first")
 
     model = WhisperModel(a.model, device="cpu", compute_type="int8")
-    segments, info = model.transcribe(src, word_timestamps=True, language=a.language, vad_filter=True)
+    segments, info = model.transcribe(src, word_timestamps=True, language=lang, vad_filter=True)
 
     out = {"language": info.language, "duration": round(info.duration, 2), "segments": []}
     for s in segments:
