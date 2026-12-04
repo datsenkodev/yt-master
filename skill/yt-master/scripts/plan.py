@@ -2,7 +2,7 @@
 """Build plan.json: one private upload per rendered clip, each with a publish time.
 
     python3 plan.py --run runs/<name> --metadata metadata.json \
-        [--days mon,wed,fri] [--time 18:00] [--tz Europe/Kyiv] [--start 2026-12-07]
+        [--days mon,wed,fri] [--time 18:00] [--tz America/New_York] [--start 2026-12-07]
 
 metadata.json: {"clip_01": {"title": "...", "description": "...", "tags": ["..."]}, ...}
 Writes plan.json with "approved": false. publish_youtube.py refuses to send until a human says yes
@@ -35,7 +35,7 @@ def main():
     p.add_argument("--metadata", required=True)
     p.add_argument("--days", default="mon,wed,fri")
     p.add_argument("--time", default="18:00")
-    p.add_argument("--tz", default="UTC", help="IANA zone of the audience's local time, e.g. Europe/Kyiv")
+    p.add_argument("--tz", default="America/New_York", help="IANA zone for posting times (US Eastern by default)")
     p.add_argument("--start", default=None, help="first date to consider, YYYY-MM-DD (default: tomorrow)")
     a = p.parse_args()
 

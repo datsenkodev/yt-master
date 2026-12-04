@@ -19,7 +19,7 @@ installed (default `python3`). Use `RUN=runs/<short-name>` for each job.
 
 1. **Rights.** Ask once: "Is this video yours, or do you have rights to clip it?" If no, stop.
 2. **Setup check.** `"$YT_PY" scripts/transcribe.py --help`. If it fails, say so and stop.
-3. **Voice.** If `~/.claude/youtube/voice.md` exists, read it. Titles and descriptions follow it.
+3. **Language and voice.** Content is English. If `~/.claude/youtube/voice.md` exists, read it. Titles and descriptions follow it.
 4. **Upload credentials.** Uploading needs `~/.config/yt-master/youtube.json`, which the user creates
    on their own machine with `scripts/auth_youtube.py`. Do not ask for the secret in chat. If the file
    is missing, finish steps 1-6 and stop before upload.
@@ -28,7 +28,7 @@ installed (default `python3`). Use `RUN=runs/<short-name>` for each job.
 
 1. **Ingest:** `"$YT_PY" scripts/pipeline.py ingest "<file-or-url>" --run $RUN`
    Produces `source.mp4`. A local file is the reliable path. YouTube URLs can be blocked by the sandbox.
-2. **Transcribe:** `"$YT_PY" scripts/transcribe.py --run $RUN --model base --language en`
+2. **Transcribe:** `"$YT_PY" scripts/transcribe.py --run $RUN --model base` (English by default)
    Produces `transcript.json` with word timings. Use `small` for better accuracy if it is worth the wait.
 3. **Highlights:** `"$YT_PY" scripts/highlights.py --run $RUN --n 8 --min 20 --max 60`
    Produces `candidates.json`. Read each candidate's preview. Drop weak hooks, merge duplicates, and
@@ -41,11 +41,11 @@ installed (default `python3`). Use `RUN=runs/<short-name>` for each job.
    `{"clip_01": {"title": "...", "description": "...", "tags": ["..."]}}`.
    Use `/yt-package` for the title, `/yt-seo` for the description and tags, `/yt-script` to check the hook.
    Title max 100 characters. Tags max 500 characters combined. Never invent a number or testimonial.
-6. **Plan.** `"$YT_PY" scripts/plan.py --run $RUN --metadata $RUN/metadata.json --tz <zone> --days mon,wed,fri --time 18:00`
-   Ask the user for their time zone if you do not know it. Writes `plan.json` with `"approved": false`.
+6. **Plan.** `"$YT_PY" scripts/plan.py --run $RUN --metadata $RUN/metadata.json --days mon,wed,fri --time 18:00`
+   Default zone is US Eastern (`America/New_York`). Pass `--tz` only if the user says otherwise. Writes `plan.json` with `"approved": false`.
    Use `/yt-plan` for slot advice: at most three Shorts a week.
 7. **Show one table and ask "ship it, or change it?"** Columns: clip, timecodes, title, publish time
-   (their local time). Do not upload anything yet.
+   (US Eastern). Do not upload anything yet.
 
 ## After the user says yes
 
