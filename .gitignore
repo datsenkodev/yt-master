@@ -6,3 +6,5 @@ __pycache__/
 *.log
 studio/node_modules/
 studio/out/
+models/
+studio/public/parts/*/voice.wav

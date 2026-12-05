@@ -1,0 +1,269 @@
+{
+ "fps": 30,
+ "duration": 16.461,
+ "scenes": [
+  {
+   "start": 0.0,
+   "end": 3.999
+  },
+  {
+   "start": 3.999,
+   "end": 7.534
+  },
+  {
+   "start": 7.534,
+   "end": 11.521
+  },
+  {
+   "start": 11.521,
+   "end": 16.461
+  }
+ ],
+ "words": [
+  {
+   "start": 0.0,
+   "end": 0.22,
+   "word": "Our"
+  },
+  {
+   "start": 0.22,
+   "end": 0.6,
+   "word": "building"
+  },
+  {
+   "start": 0.6,
+   "end": 0.88,
+   "word": "has"
+  },
+  {
+   "start": 0.88,
+   "end": 1.1,
+   "word": "eight"
+  },
+  {
+   "start": 1.1,
+   "end": 1.38,
+   "word": "floors,"
+  },
+  {
+   "start": 1.76,
+   "end": 1.88,
+   "word": "the"
+  },
+  {
+   "start": 1.88,
+   "end": 2.2,
+   "word": "elevator"
+  },
+  {
+   "start": 2.2,
+   "end": 2.54,
+   "word": "has"
+  },
+  {
+   "start": 2.54,
+   "end": 2.74,
+   "word": "nine"
+  },
+  {
+   "start": 2.74,
+   "end": 3.16,
+   "word": "buttons."
+  },
+  {
+   "start": 4.06,
+   "end": 4.34,
+   "word": "Nobody"
+  },
+  {
+   "start": 4.34,
+   "end": 4.66,
+   "word": "ever"
+  },
+  {
+   "start": 4.66,
+   "end": 4.94,
+   "word": "pressed"
+  },
+  {
+   "start": 4.94,
+   "end": 5.12,
+   "word": "the"
+  },
+  {
+   "start": 5.12,
+   "end": 5.32,
+   "word": "ninth"
+  },
+  {
+   "start": 5.32,
+   "end": 5.64,
+   "word": "one,"
+  },
+  {
+   "start": 5.9,
+   "end": 6.14,
+   "word": "until"
+  },
+  {
+   "start": 6.14,
+   "end": 6.3,
+   "word": "the"
+  },
+  {
+   "start": 6.3,
+   "end": 6.46,
+   "word": "night"
+  },
+  {
+   "start": 6.46,
+   "end": 6.64,
+   "word": "I"
+  },
+  {
+   "start": 6.64,
+   "end": 6.88,
+   "word": "did."
+  },
+  {
+   "start": 7.58,
+   "end": 7.66,
+   "word": "The"
+  },
+  {
+   "start": 7.66,
+   "end": 7.88,
+   "word": "doors"
+  },
+  {
+   "start": 7.88,
+   "end": 8.24,
+   "word": "opened"
+  },
+  {
+   "start": 8.24,
+   "end": 8.56,
+   "word": "onto"
+  },
+  {
+   "start": 8.56,
+   "end": 8.72,
+   "word": "a"
+  },
+  {
+   "start": 8.72,
+   "end": 9.02,
+   "word": "hallway"
+  },
+  {
+   "start": 9.02,
+   "end": 9.2,
+   "word": "I"
+  },
+  {
+   "start": 9.2,
+   "end": 9.38,
+   "word": "had"
+  },
+  {
+   "start": 9.38,
+   "end": 9.68,
+   "word": "walked"
+  },
+  {
+   "start": 9.68,
+   "end": 9.92,
+   "word": "every"
+  },
+  {
+   "start": 9.92,
+   "end": 10.18,
+   "word": "day"
+  },
+  {
+   "start": 10.18,
+   "end": 10.4,
+   "word": "of"
+  },
+  {
+   "start": 10.4,
+   "end": 10.56,
+   "word": "my"
+  },
+  {
+   "start": 10.56,
+   "end": 10.98,
+   "word": "life."
+  },
+  {
+   "start": 11.54,
+   "end": 11.84,
+   "word": "Except"
+  },
+  {
+   "start": 11.84,
+   "end": 12.12,
+   "word": "the"
+  },
+  {
+   "start": 12.12,
+   "end": 12.4,
+   "word": "doors"
+  },
+  {
+   "start": 12.4,
+   "end": 12.78,
+   "word": "behind"
+  },
+  {
+   "start": 12.78,
+   "end": 13.06,
+   "word": "me"
+  },
+  {
+   "start": 13.06,
+   "end": 13.2,
+   "word": "were"
+  },
+  {
+   "start": 13.2,
+   "end": 13.5,
+   "word": "gone,"
+  },
+  {
+   "start": 13.94,
+   "end": 14.08,
+   "word": "and"
+  },
+  {
+   "start": 14.08,
+   "end": 14.3,
+   "word": "every"
+  },
+  {
+   "start": 14.3,
+   "end": 14.5,
+   "word": "door"
+  },
+  {
+   "start": 14.5,
+   "end": 14.84,
+   "word": "ahead"
+  },
+  {
+   "start": 14.84,
+   "end": 15.1,
+   "word": "was"
+  },
+  {
+   "start": 15.1,
+   "end": 15.44,
+   "word": "numbered"
+  },
+  {
+   "start": 15.44,
+   "end": 15.84,
+   "word": "nine."
+  }
+ ]
+}

@@ -1,12 +1,9 @@
 import React from "react";
-import { Composition } from "remotion";
-import { Story, StoryScript, FPS } from "./Story";
-import part1 from "./script/part1.json";
+import { Composition, staticFile } from "remotion";
+import { Story, Script, Timing } from "./Story";
+import part1Script from "./script/part1.json";
 
-const parts: Record<string, StoryScript> = { part1: part1 as StoryScript };
-
-const totalFrames = (s: StoryScript) =>
-  Math.round(s.scenes.reduce((sum, sc) => sum + sc.seconds, 0) * FPS);
+const parts: Record<string, Script> = { part1: part1Script as Script };
 
 export const Root: React.FC = () => (
   <>
@@ -15,11 +12,19 @@ export const Root: React.FC = () => (
         key={id}
         id={id}
         component={Story}
-        durationInFrames={totalFrames(script)}
-        fps={FPS}
         width={1080}
         height={1920}
-        defaultProps={{ script }}
+        fps={30}
+        durationInFrames={30 * 10}
+        defaultProps={{ part: id, script, timing: { fps: 30, duration: 10, scenes: [], words: [] } as Timing }}
+        calculateMetadata={async ({ props }) => {
+          const res = await fetch(staticFile(`parts/${id}/timing.json`));
+          const timing = (await res.json()) as Timing;
+          return {
+            durationInFrames: Math.ceil(timing.duration * timing.fps),
+            props: { ...props, timing },
+          };
+        }}
       />
     ))}
   </>
