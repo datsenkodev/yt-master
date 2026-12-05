@@ -1,10 +1,10 @@
 {
-  "title": "The Ninth Floor (part 1 of 2)",
+  "title": "The Ninth Floor (part 1)",
   "label": "FICTION",
   "scenes": [
-    { "text": "Our building has eight floors. The elevator has nine buttons.", "seconds": 6, "background": "#101418" },
-    { "text": "Nobody ever pressed the ninth one. Until the night I did.", "seconds": 6, "background": "#14101a" },
-    { "text": "The doors opened onto a hallway I had walked every day of my life.", "seconds": 7, "background": "#0d1512" },
-    { "text": "Except the doors behind me were gone, and every door ahead was numbered 9.", "seconds": 7, "background": "#1a1410" }
+    { "template": "hallway", "params": { "lit": -1 }, "text": "Our building has eight floors. The elevator has nine buttons." },
+    { "template": "window", "params": {}, "text": "Nobody ever pressed the ninth one. Until the night I did." },
+    { "template": "figure", "params": { "dir": "right" }, "text": "The doors opened onto a hallway I had walked every day of my life." },
+    { "template": "hallway", "params": { "lit": 4 }, "text": "Except the doors behind me were gone, and every door ahead was numbered nine." }
   ]
 }

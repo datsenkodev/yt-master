@@ -1,41 +1,50 @@
 import React from "react";
-import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
+import { TEMPLATES } from "./templates";
 
-export const FPS = 30;
+export type Scene = { template: string; params?: Record<string, string | number> };
+export type Script = { title: string; label: string; scenes: Scene[] };
+export type Timing = {
+  fps: number;
+  duration: number;
+  scenes: { start: number; end: number }[];
+  words: { start: number; end: number; word: string }[];
+};
+export type StoryProps = { part: string; script: Script; timing: Timing };
 
-export type Scene = { text: string; seconds: number; background: string };
-export type StoryScript = { title: string; label: string; scenes: Scene[] };
+const LINE = 4; // words per caption line
 
-export const Story: React.FC<{ script: StoryScript }> = ({ script }) => {
+export const Story: React.FC<StoryProps> = ({ part, script, timing }) => {
   const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
+  const t = frame / timing.fps;
 
-  let start = 0;
-  let current = script.scenes[0];
-  for (const scene of script.scenes) {
-    const end = start + scene.seconds * FPS;
-    if (frame < end) {
-      current = scene;
-      break;
-    }
-    start = end;
-  }
-  const local = frame - start;
-  const sceneFrames = current.seconds * FPS;
-  const opacity = interpolate(local, [0, 12, sceneFrames - 12, sceneFrames], [0, 1, 1, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+  let idx = timing.scenes.findIndex((s) => t >= s.start && t < s.end);
+  if (idx < 0) idx = timing.scenes.length - 1;
+  const scene = timing.scenes[idx];
+  const def = script.scenes[idx];
+  const Template = TEMPLATES[def.template] ?? TEMPLATES.hallway;
+  const sceneFrames = Math.round((scene.end - scene.start) * timing.fps);
+  const localFrame = Math.round((t - scene.start) * timing.fps);
+
+  // Caption line: the group of LINE words that contains the word being spoken.
+  const k = timing.words.findIndex((w) => t >= w.start - 0.05 && t <= w.end + 0.15);
+  const lineStart = k < 0 ? -1 : Math.floor(k / LINE) * LINE;
+  const line = lineStart < 0 ? [] : timing.words.slice(lineStart, lineStart + LINE);
 
   return (
-    <AbsoluteFill style={{ background: current.background, color: "#f5f5f5", fontFamily: "DejaVu Sans, Arial, sans-serif" }}>
-      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", padding: 90, opacity }}>
-        <div style={{ fontSize: 72, fontWeight: 700, lineHeight: 1.25, textAlign: "center" }}>{current.text}</div>
-      </AbsoluteFill>
-      <div style={{ position: "absolute", top: 60, left: 60, fontSize: 36, opacity: 0.7 }}>{script.label}</div>
-      <div style={{ position: "absolute", bottom: 60, left: 60, right: 60, fontSize: 30, opacity: 0.6 }}>
-        {script.title} · {Math.round((frame / durationInFrames) * 100)}%
+    <AbsoluteFill style={{ background: "#000" }}>
+      <Template frame={localFrame} frames={sceneFrames} params={def.params ?? {}} />
+      <Audio src={staticFile(`parts/${part}/voice.wav`)} />
+      <div style={{ position: "absolute", top: 60, left: 60, fontSize: 34, color: "#fff", opacity: 0.7, fontFamily: "DejaVu Sans, Arial, sans-serif" }}>
+        {script.label}
       </div>
+      <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 260 }}>
+        <div style={{ background: "rgba(0,0,0,0.55)", padding: "18px 30px", borderRadius: 16, maxWidth: 900, textAlign: "center", fontFamily: "DejaVu Sans, Arial, sans-serif", fontSize: 66, fontWeight: 700, color: "#fff", lineHeight: 1.25 }}>
+          {line.map((w, i) => (
+            <span key={lineStart + i} style={{ color: lineStart + i === k ? "#f2c265" : "#fff", marginRight: 14 }}>{w.word}</span>
+          ))}
+        </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
