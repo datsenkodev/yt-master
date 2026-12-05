@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, interpolate, Easing } from "remotion";
+import { AbsoluteFill, Img, interpolate, Easing } from "remotion";
 
 export type SceneProps = {
   frame: number; // frame inside this scene
@@ -93,4 +93,22 @@ export const Window: React.FC<SceneProps> = ({ frame, frames }) => {
   );
 };
 
-export const TEMPLATES: Record<string, React.FC<SceneProps>> = { hallway: Hallway, figure: Figure, window: Window };
+
+// Generated still with a slow push-in, drift and vignette. params.src is the image URL.
+export const Still: React.FC<SceneProps> = ({ frame, frames, params }) => {
+  const k = interpolate(frame, [0, Math.max(frames, 1)], [0, 1], { extrapolateRight: "clamp" });
+  const dir = params.dir === "left" ? -1 : 1;
+  const scale = 1.04 + k * 0.12;
+  const shiftX = dir * (k - 0.5) * 60;
+  const flicker = 0.92 + 0.08 * Math.sin(frame / 4) * Math.sin(frame / 11);
+  return (
+    <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
+      <AbsoluteFill style={{ transform: `translateX(${shiftX}px) scale(${scale})`, transformOrigin: "center" }}>
+        {params.src ? <Img src={String(params.src)} style={{ width: "100%", height: "100%", objectFit: "cover", filter: `brightness(${flicker})` }} /> : null}
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,0.75) 100%)" }} />
+    </AbsoluteFill>
+  );
+};
+
+export const TEMPLATES: Record<string, React.FC<SceneProps>> = { hallway: Hallway, figure: Figure, window: Window, still: Still };
