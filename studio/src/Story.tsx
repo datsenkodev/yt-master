@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
 import { TEMPLATES } from "./templates";
 
-export type Scene = { template: string; params?: Record<string, string | number> };
+export type Scene = { template: string; params?: Record<string, string | number>; image?: string };
 export type Script = { title: string; label: string; scenes: Scene[] };
 export type Timing = {
   fps: number;
@@ -33,7 +33,7 @@ export const Story: React.FC<StoryProps> = ({ part, script, timing }) => {
 
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <Template frame={localFrame} frames={sceneFrames} params={def.params ?? {}} />
+      <Template frame={localFrame} frames={sceneFrames} params={{ ...(def.params ?? {}), src: def.image ? staticFile(`parts/${part}/${def.image}`) : "" }} />
       <Audio src={staticFile(`parts/${part}/voice.wav`)} />
       <div style={{ position: "absolute", top: 60, left: 60, fontSize: 34, color: "#fff", opacity: 0.7, fontFamily: "DejaVu Sans, Arial, sans-serif" }}>
         {script.label}

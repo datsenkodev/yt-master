@@ -13,28 +13,33 @@ npm install
 
 The first render downloads a headless browser. If that fails, install Chromium yourself and set `BROWSER_PATH` to its executable.
 
-## Voiceover and captions (free, offline)
+## Media tools (free, offline, CPU)
 
-Voices come from Piper (open source). Install once from the repo root:
+Use a separate Python 3.11 environment for voice and images, so it doesn't clash with other tools. From the repo root:
 
 ```
-python3 -m venv .venv && .venv/bin/pip install piper-tts faster-whisper
+python3.11 -m venv .venv-media
+.venv-media/bin/pip install faster-whisper kokoro-onnx soundfile "diffusers==0.30.3" "transformers==4.44.2" "huggingface-hub==0.25.2" accelerate torch
 mkdir -p models && cd models
-curl -LO https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx
-curl -LO https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json
+curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
 cd ..
 ```
 
-Piper voices are free to use, but check each voice's licence on its model card before publishing.
+- **Voice:** Kokoro 82M (Apache 2.0). Set `voice` and `speed` in the script file. Available voices are listed in the kokoro-onnx docs.
+- **Images:** SD-Turbo (downloaded on first run, about 2 GB). Each image takes about 15 seconds on CPU. Images are 512×912, so they look softer at full size. Upscaling would help if quality matters.
+
+Generated files under `studio/public/parts/` are not committed.
 
 ## Make a part
 
 1. Copy `src/script/part1.json` to `src/script/part2.json`.
-2. Each scene has a `template` (`hallway`, `figure` or `window`), `params` for that template, and `text` for the voiceover. Length follows the voice.
+2. Each scene has `text` (voiceover), `image_prompt` (what the image shows), `image` (file name, e.g. `img_00.png`), and `template` (`still` for generated images; `hallway`, `figure`, `window` are shape-based fallbacks). Scene length follows the voice.
 3. Register the new part in `src/Root.tsx` (add it to the `parts` object).
 4. Make the voice and captions, then render:
    ```
-   ../.venv/bin/python scripts/prepare_voice.py part2
+   ../.venv-media/bin/python scripts/make_images.py part2
+   ../.venv-media/bin/python scripts/prepare_voice.py part2
    npm run render -- part2
    ```
    Output goes to `studio/out/part2.mp4`.
