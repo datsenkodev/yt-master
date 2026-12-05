@@ -9,3 +9,4 @@ studio/out/
 models/
 studio/public/parts/*/voice.wav
 studio/public/parts/
+.venv-media/
