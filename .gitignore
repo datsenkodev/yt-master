@@ -4,3 +4,5 @@ testdata/
 __pycache__/
 *.pyc
 *.log
+studio/node_modules/
+studio/out/
