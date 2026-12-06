@@ -3,11 +3,67 @@
   "label": "FICTION",
   "voice": "am_michael",
   "speed": 0.95,
-  "style": "cinematic, moody night lighting, photorealistic, detailed, no people in focus",
+  "style": "35mm film still, cinematic, natural film grain, shallow depth of field, moody practical lighting, realistic, no text, no logos",
   "scenes": [
-    { "template": "still", "image": "img_00.png", "image_prompt": "empty apartment building hallway at night, a row of closed doors, a brass elevator at the end", "params": { "dir": "right" }, "text": "Our building has eight floors. The elevator has nine buttons." },
-    { "template": "still", "image": "img_01.png", "image_prompt": "elevator interior at night, control panel with numbered buttons, one button glowing softly, mirror reflection", "params": { "dir": "left" }, "text": "Nobody ever pressed the ninth one. Until the night I did." },
-    { "template": "still", "image": "img_02.png", "image_prompt": "dim corridor at night, a dark silhouette of a woman walking away from the camera, eerie and quiet", "params": { "dir": "right" }, "text": "The doors opened onto a hallway I had walked every day of my life." },
-    { "template": "still", "image": "img_03.png", "image_prompt": "long corridor, every door has a bright number nine on it, warm light under the doors, eerie", "params": { "dir": "left" }, "text": "Except the doors behind me were gone, and every door ahead was numbered nine." }
+    {
+      "template": "still",
+      "params": {
+        "dir": "right"
+      },
+      "text": "Our building has eight floors. The elevator has nine buttons.",
+      "images": [
+        "img_00_0.png",
+        "img_00_1.png"
+      ],
+      "image_prompts": [
+        "empty apartment building hallway at night, a row of closed doors, a brass elevator at the end",
+        "close-up of a worn brass elevator call button, dark hallway behind it"
+      ]
+    },
+    {
+      "template": "still",
+      "params": {
+        "dir": "left"
+      },
+      "text": "Nobody ever pressed the ninth one. Until the night I did.",
+      "images": [
+        "img_01_0.png",
+        "img_01_1.png"
+      ],
+      "image_prompts": [
+        "elevator interior at night, control panel with numbered buttons, one button glowing softly",
+        "close-up of a hand-free elevator panel, a single glowing button, reflections in brushed metal"
+      ]
+    },
+    {
+      "template": "still",
+      "params": {
+        "dir": "right"
+      },
+      "text": "The doors opened onto a hallway I had walked every day of my life.",
+      "images": [
+        "img_02_0.png",
+        "img_02_1.png"
+      ],
+      "image_prompts": [
+        "dim corridor at night, a dark silhouette of a woman walking away from the camera",
+        "empty dim corridor at night, a door slightly ajar, light spilling onto the floor"
+      ]
+    },
+    {
+      "template": "still",
+      "params": {
+        "dir": "left"
+      },
+      "text": "Except the doors behind me were gone, and every door ahead was numbered nine.",
+      "images": [
+        "img_03_0.png",
+        "img_03_1.png"
+      ],
+      "image_prompts": [
+        "long corridor, every door has a bright number nine on it, warm light under the doors",
+        "close-up of a door with a brass number nine, warm light leaking underneath"
+      ]
+    }
   ]
 }

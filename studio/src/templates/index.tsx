@@ -94,19 +94,33 @@ export const Window: React.FC<SceneProps> = ({ frame, frames }) => {
 };
 
 
-// Generated still with a slow push-in, drift and vignette. params.src is the image URL.
+// Two generated shots cut together, each with its own slow move, plus film grain and vignette.
 export const Still: React.FC<SceneProps> = ({ frame, frames, params }) => {
-  const k = interpolate(frame, [0, Math.max(frames, 1)], [0, 1], { extrapolateRight: "clamp" });
+  const half = Math.max(frames / 2, 1);
+  const first = frame < half;
+  const k = first ? frame / half : (frame - half) / half;
   const dir = params.dir === "left" ? -1 : 1;
-  const scale = 1.04 + k * 0.12;
-  const shiftX = dir * (k - 0.5) * 60;
-  const flicker = 0.92 + 0.08 * Math.sin(frame / 4) * Math.sin(frame / 11);
+  const move = first ? k : 1 - k; // push-in then pull-back, so the shots feel different
+  const scale = 1.03 + move * 0.1;
+  const shiftX = dir * (k - 0.5) * (first ? 50 : -50);
+  const src = first ? params.src : params.src2 ?? params.src;
+  const flicker = 0.95 + 0.05 * Math.sin(frame / 3) * Math.sin(frame / 13);
+  const seed = Math.floor(frame / 2) % 50;
   return (
     <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
       <AbsoluteFill style={{ transform: `translateX(${shiftX}px) scale(${scale})`, transformOrigin: "center" }}>
-        {params.src ? <Img src={String(params.src)} style={{ width: "100%", height: "100%", objectFit: "cover", filter: `brightness(${flicker})` }} /> : null}
+        {src ? <Img src={String(src)} style={{ width: "100%", height: "100%", objectFit: "cover", filter: `brightness(${flicker})` }} /> : null}
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,0.75) 100%)" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 50%, rgba(0,0,0,0.6) 100%)" }} />
+      <AbsoluteFill style={{ opacity: 0.13, mixBlendMode: "overlay" }}>
+        <svg width="1080" height="1920">
+          <filter id="grain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed={seed} stitchTiles="stitch" />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
+          <rect width="1080" height="1920" filter="url(#grain)" />
+        </svg>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
