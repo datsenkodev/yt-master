@@ -5,8 +5,10 @@ import type { Pose } from "./motion";
 type V3 = [number, number, number];
 
 // One solid block. Every model in the town is built from these, so the look stays consistent.
-export const Block: React.FC<{ p: V3; s: V3; c: string; r?: V3; shadow?: boolean }> = ({ p, s, c, r, shadow = true }) => (
-  <mesh position={p} rotation={r} castShadow={shadow} receiveShadow>
+export const Block: React.FC<{ p: V3; s: V3; c: string; r?: V3; shadow?: boolean; receive?: boolean }> = ({
+  p, s, c, r, shadow = true, receive = true,
+}) => (
+  <mesh position={p} rotation={r} castShadow={shadow} receiveShadow={receive}>
     <boxGeometry args={s} />
     <meshStandardMaterial color={c} roughness={0.85} metalness={0} />
   </mesh>
@@ -117,7 +119,9 @@ const Dog: React.FC<{ m: CastMember; pose: Pose }> = ({ m, pose }) => {
     <group>
       {[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([sx, sz], i) => (
         <group key={i} position={[sx * 0.15, 0.4, sz * 0.27]} rotation={[(i === 0 || i === 3 ? 1 : -1) * pose.leg, 0, 0]}>
-          <Block p={[0, -0.2, 0]} s={[0.13, 0.4, 0.13]} c={fur} />
+          {/* Legs cast a shadow on the ground but take none: the dog is often close to the camera, and
+              thin shadow strips sliding across swinging legs read as flashing. */}
+          <Block p={[0, -0.2, 0]} s={[0.13, 0.4, 0.13]} c={fur} receive={false} />
         </group>
       ))}
       <Block p={[0, 0.56, 0]} s={[0.44, 0.38, 0.82]} c={fur} />
