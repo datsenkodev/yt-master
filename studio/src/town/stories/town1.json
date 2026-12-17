@@ -94,7 +94,7 @@
       "actors": [
         { "who": "mayor", "at": [3.6, -10], "to": [1.3, -7.6], "move": "walkBack" },
         { "who": "hero", "at": [0, -6], "move": "stare", "face": 0, "look": "mayor" },
-        { "who": "baker", "at": [4.2, -7.5], "move": "stare", "face": -90, "look": "mayor" }
+        { "who": "baker", "at": [4.6, -12.5], "move": "stare", "face": -90, "look": "mayor" }
       ]
     },
     {
