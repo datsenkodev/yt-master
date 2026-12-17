@@ -45,12 +45,28 @@ ${shots}
 - "face" is the yaw in degrees: 0 faces the camera, 180 faces away, 90 faces +x, -90 faces -x.
 - Keep 1.2 m or more between actors in the same beat. Walks cover 2 to 8 metres per beat.
 - Put "title": "IN THIS TOWN" on the first beat only.
+- Direct the voice like a comedy narrator: on beats that need it, add "say" with the same words as "text"
+  but punctuation that shapes the delivery ("..." for a pause before a punchline, "!" for surprise, "?" for a question).
+  Optional per beat: "pause" (0 to 1.5 s of silence before the beat, for comic timing) and "speed" (0.75 to 1.25).
+- Keep walking speeds natural: about 1 to 2 metres per second (a beat lasts about one second per 2.6 words).
 
 Reply with only the JSON object, no other text. Here is a complete example of the format:
 ${JSON.stringify(example)}`;
 }
 
-export function checkStory(s) {
+// Fastest an actor may travel, in metres per second. Faster than this looks like sliding,
+// and legs that swing that fast flicker at 30 fps.
+const MAX_SPEED = { walk: 2.6, walkBack: 2.6, turnWalk: 2.6, bump: 2.6, run: 4.5 };
+// Share of a beat spent travelling, per move (same numbers as travelSpan in src/town/motion.ts).
+const travelSpan = (a) => {
+  const d = a.delay ?? 0;
+  if (a.move === "turnWalk") return Math.max(0.05, 0.61 - d);
+  if (a.move === "bump") return 0.5;
+  return Math.max(0.05, 1 - d - 0.04);
+};
+
+/** Check a story. `timing` (from public/town/<id>/timing.json) gives real beat lengths when the voice exists. */
+export function checkStory(s, timing) {
   const errors = [];
   if (!s || typeof s !== "object") return ["not a JSON object"];
   if (!/^[a-z0-9-]+$/.test(s.id ?? "")) errors.push("id must be lowercase letters, digits or dashes");
@@ -70,6 +86,12 @@ export function checkStory(s) {
       words += n;
       if (n > 22) errors.push(`${at}: ${n} words, keep it under 15`);
     }
+    if (b.say !== undefined) {
+      const bare = (t) => String(t).toLowerCase().split(/\s+/).map((w) => w.replace(/[^a-z0-9']/g, "")).filter(Boolean).join(" ");
+      if (bare(b.say) !== bare(b.text)) errors.push(`${at}: "say" must have the same words as "text"; only punctuation may differ`);
+    }
+    if (b.speed !== undefined && !(b.speed >= 0.75 && b.speed <= 1.25)) errors.push(`${at}: speed must be between 0.75 and 1.25`);
+    if (b.pause !== undefined && !(b.pause >= 0 && b.pause <= 1.5)) errors.push(`${at}: pause must be between 0 and 1.5 seconds`);
     if (!LIB.places[b.place]) errors.push(`${at}: unknown place "${b.place}"`);
     if (!b.camera || !LIB.shots[b.camera.shot]) errors.push(`${at}: unknown camera shot "${b.camera?.shot}"`);
     if (!Array.isArray(b.actors) || b.actors.length === 0) {
@@ -90,6 +112,14 @@ export function checkStory(s) {
         else if (!inBounds(b.place, a.to)) errors.push(`${at}: ${a.who} ends outside the ${b.place}`);
       }
       if (["walk", "walkBack", "run", "turnWalk", "bump"].includes(a.move) && a.to === undefined) errors.push(`${at}: ${a.who} uses ${a.move} but has no "to"`);
+      if (isVec(a.at) && isVec(a.to) && MAX_SPEED[a.move]) {
+        const span = timing?.beats?.[i];
+        // Without a voice yet, guess the beat length from its words (about 2.6 words a second).
+        const secs = span ? span.end - span.start : Math.max(1.5, (b.text ?? "").split(/\s+/).length / 2.6 + 0.6);
+        const speed = Math.hypot(a.to[0] - a.at[0], a.to[1] - a.at[1]) / (secs * travelSpan(a));
+        if (speed > MAX_SPEED[a.move])
+          errors.push(`${at}: ${a.who} moves at ${speed.toFixed(1)} m/s, faster than ${MAX_SPEED[a.move]}; shorten the path or the delay`);
+      }
       if (a.look !== undefined && !ids.includes(a.look)) errors.push(`${at}: ${a.who} looks at "${a.look}", who is not in this beat`);
     });
   });
@@ -127,7 +157,9 @@ async function main() {
     console.log(buildPrompt(a, b ?? "town2"));
   } else if (cmd === "check") {
     if (!a) throw new Error("Usage: write_story.mjs check <id>");
-    const errors = checkStory(JSON.parse(fs.readFileSync(path.join(STORIES, `${a}.json`), "utf8")));
+    const timingFile = path.join(STUDIO, "public/town", a, "timing.json");
+    const timing = fs.existsSync(timingFile) ? JSON.parse(fs.readFileSync(timingFile, "utf8")) : undefined;
+    const errors = checkStory(JSON.parse(fs.readFileSync(path.join(STORIES, `${a}.json`), "utf8")), timing);
     if (errors.length) {
       console.log(errors.map((e) => `- ${e}`).join("\n"));
       process.exit(1);

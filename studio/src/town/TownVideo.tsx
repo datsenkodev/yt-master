@@ -60,9 +60,42 @@ function cameraFor(beat: Beat, p: number) {
 const Shot: React.FC<{ beat: Beat; p: number; dur: number }> = ({ beat, p, dur }) => {
   const camera = useThree((s) => s.camera);
   const { pos, look } = cameraFor(beat, p);
+  // The sun and its shadow area stay put for the whole beat. If they moved with the camera, every
+  // shadow edge would slide across the shadow map's pixels from frame to frame and shimmer.
+  // The area covers everything the camera sees during the beat, so no shadow is cut off at its
+  // edge partway through a moving shot; a close shot gets a smaller area and sharper shadows.
+  const ends = [cameraFor(beat, 0), cameraFor(beat, 1)];
+  const seen = ends.flatMap((e) => [e.pos, e.look]);
+  const sun = seen.reduce((a, v) => a.add(v), new THREE.Vector3()).multiplyScalar(1 / seen.length);
+  const far = Math.max(...seen.map((v) => Math.hypot(v.x - sun.x, v.z - sun.z)));
+  const wide = beat.camera.shot === "wide" || beat.camera.shot === "overhead";
+  const reach = Math.ceil(far + (wide ? 18 : 10));
   camera.position.copy(pos);
   camera.lookAt(look);
   camera.updateMatrixWorld();
+  // Three.js doesn't apply a changed shadow area or light target on its own: the shadow camera keeps
+  // its old projection and the target (not in the scene) keeps its old position. The video renders
+  // in several browser tabs at once, each with its own history, so frames next to each other could
+  // get different sun angles: a whole character lit in one frame and shaded in the next. Set both
+  // explicitly before every frame.
+  const light = React.useRef<THREE.DirectionalLight>(null);
+  React.useLayoutEffect(() => {
+    const l = light.current;
+    if (!l) return;
+    l.position.set(sun.x + 14, 24, sun.z + 10);
+    l.target.position.set(sun.x, 0, sun.z);
+    l.updateMatrixWorld();
+    l.target.updateMatrixWorld();
+    const c = l.shadow.camera;
+    c.left = -reach;
+    c.right = reach;
+    c.top = reach;
+    c.bottom = -reach;
+    c.near = 1;
+    c.far = 80;
+    c.updateProjectionMatrix();
+    l.shadow.needsUpdate = true;
+  });
   const Place = PLACES[beat.place] ?? PLACES.street;
   return (
     <>
@@ -71,18 +104,20 @@ const Shot: React.FC<{ beat: Beat; p: number; dur: number }> = ({ beat, p, dur }
       <hemisphereLight args={["#dff1ff", "#7aa05a", 1.1]} />
       <ambientLight intensity={0.35} />
       <directionalLight
-        position={[pos.x + 14, 24, pos.z + 10]}
+        ref={light}
+        position={[sun.x + 14, 24, sun.z + 10]}
         intensity={2.2}
         castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-22}
-        shadow-camera-right={22}
-        shadow-camera-top={22}
-        shadow-camera-bottom={-22}
+        shadow-mapSize={[4096, 4096]}
+        shadow-camera-left={-reach}
+        shadow-camera-right={reach}
+        shadow-camera-top={reach}
+        shadow-camera-bottom={-reach}
         shadow-camera-near={1}
         shadow-camera-far={80}
-        shadow-bias={-0.0005}
-        target-position={[look.x, 0, look.z]}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.03}
+        target-position={[sun.x, 0, sun.z]}
       />
       <Place />
       {beat.actors.map((cue, i) => {
@@ -92,19 +127,6 @@ const Shot: React.FC<{ beat: Beat; p: number; dur: number }> = ({ beat, p, dur }
       })}
     </>
   );
-};
-
-// The directional light's target must be in the scene for target-position to take effect.
-const LightTargetFix: React.FC = () => {
-  const scene = useThree((s) => s.scene);
-  scene.traverse((o) => {
-    if ((o as THREE.DirectionalLight).isDirectionalLight) {
-      const l = o as THREE.DirectionalLight;
-      if (!l.target.parent) scene.add(l.target);
-      l.target.updateMatrixWorld();
-    }
-  });
-  return null;
 };
 
 /** Word-by-word captions: one short phrase at a time, the spoken word highlighted. */
@@ -188,9 +210,8 @@ export const TownVideo: React.FC<TownVideoProps> = ({ story, timing }) => {
   const p = Math.min(1, Math.max(0, (t - span.start) / dur));
   return (
     <AbsoluteFill style={{ background: SKY }}>
-      <ThreeCanvas width={width} height={height} shadows camera={{ fov: 50, near: 0.1, far: 400 }} gl={{ antialias: true }}>
+      <ThreeCanvas width={width} height={height} shadows camera={{ fov: 50, near: 0.3, far: 300 }} gl={{ antialias: true }}>
         <Shot beat={beat} p={p} dur={dur} />
-        <LightTargetFix />
       </ThreeCanvas>
       {beat.title && <Title text={beat.title} local={t - span.start} />}
       <Captions timing={timing} t={t} />

@@ -72,6 +72,10 @@ On Windows the Python path is `..\.venv-media\Scripts\python`. The video goes to
 - `npm run studio` opens the preview in the browser, where you can scrub through the story.
 - No graphics card (or a black video)? Set `REMOTION_GL=swangle` to draw on the CPU. It is slower.
 - `CONCURRENCY=4` sets how many frames render at once.
+- After every full render, `scripts/check_flicker.py` scans the video for anything that flashes for
+  a frame or two (z-fighting, shadow shimmer, a limb snapping). If it finds some, the render fails
+  and pictures of the worst frames, with the flashing spots in magenta, go to `out/flicker/`.
+  It uses the Python in `.venv-media` (or `PYTHON=...`); `--no-check` skips it.
 
 ### Write a new story
 
@@ -88,7 +92,20 @@ npm run render -- town2
 ```
 
 If you paste the prompt into a chat AI, save its JSON reply as `src/town/stories/town2.json` and run `check`.
-The checker catches unknown characters, places outside the map, and stories that run over a minute.
+The checker catches unknown characters, places outside the map, people moving faster than a
+natural walk or run (which makes legs flicker), and stories that run over a minute.
+
+### Direct the voice
+
+The voice is Kokoro (free, Apache 2.0, runs on CPU). Each sentence is read with the style Kokoro
+uses for long passages, which has more rise and fall than its default for short lines. In a story:
+
+- `"voice": "am_puck"` picks the voice. Blend two with `"am_puck:0.7,am_fenrir:0.3"`.
+  Lively male voices: `am_puck`, `am_fenrir`. Calmer: `am_michael`, `bm_lewis`. Female: `af_heart`.
+- `"speed": 1.18` sets the overall pace.
+- Per beat, `"say"` is the same words as `text` with different punctuation, to direct the read.
+  `"Except... the dog."` adds a comic pause; captions still show `text`.
+- Per beat, `"speed"` (0.75 to 1.25) and `"pause"` (seconds of silence before the beat).
 
 ### Where things live
 
@@ -101,6 +118,7 @@ The checker catches unknown characters, places outside the map, and stories that
 | `src/town/TownVideo.tsx` | Camera shots, lights, captions and the title. |
 | `scripts/town_voice.py` | Voice-over (Kokoro) and word timing. Captions use the story text, so they are always spelled right. |
 | `scripts/write_story.mjs` | Story prompt, Gemini writer and checker. |
+| `scripts/check_flicker.py` | Flicker check that runs after every render. |
 
 Characters and the town are original. Don't add other games' or shows' names, logos or characters.
 

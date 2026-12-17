@@ -32,6 +32,12 @@ const angleLerp = (a: number, b: number, k: number) => {
 };
 
 const STRIDE = 1.1; // metres per full walk cycle
+// Fastest leg cycle we draw, in cycles per second. At 30 fps a faster cycle moves a foot so far between
+// frames that shoes seem to jump or flash, so a fast walker takes longer strides instead.
+export const MAX_CYCLE_HZ = 1.7;
+const SETTLE_DIST = 0.45; // metres over which a walker's stride grows from and shrinks to standing
+const BLINK = 0.18; // seconds the eyes stay closed
+const MAX_RUN_HZ = 2.4;
 
 /** Where an actor stands at progress p (0..1) of the beat. Used for camera targets and `look`. */
 export function positionAt(cue: ActorCue, p: number): Vec2 {
@@ -56,6 +62,23 @@ function travelProgress(cue: ActorCue, p: number): number {
   }
 }
 
+/** Share of the beat an actor spends travelling (matches travelProgress). */
+export function travelSpan(cue: ActorCue): number {
+  const start = cue.delay ?? 0;
+  switch (cue.move) {
+    case "walk":
+    case "walkBack":
+    case "run":
+      return Math.max(0.05, 1 - start - 0.04);
+    case "turnWalk":
+      return Math.max(0.05, 0.61 - start);
+    case "bump":
+      return 0.5;
+    default:
+      return 1;
+  }
+}
+
 /** The pose of one actor at progress p of a beat that lasts `dur` seconds. */
 export function poseAt(cue: ActorCue, p: number, dur: number, seed: number, others: ActorCue[]): Pose {
   const t = p * dur; // seconds into the beat
@@ -74,18 +97,27 @@ export function poseAt(cue: ActorCue, p: number, dur: number, seed: number, othe
     yaw: deg(cue.face ?? 0),
     fall: 0, lean: 0, leg: 0, armL: 0, armR: 0, raiseL: 0.08, raiseR: 0.08,
     headYaw: 0, headTilt: 0, mouth: "smile",
-    blink: (t + seed * 0.77) % 3.1 < 0.12,
+    blink: (t + seed * 0.77) % 3.1 < BLINK, // at least 5 frames, so it reads as a blink, not a flash
     tail: Math.sin(t * 9 + seed) * 0.5,
   };
 
   // Gentle breathing for anyone who is not moving.
-  const breathe = Math.sin(t * 2.2 + seed) * 0.015;
+  const breathe = (1 + Math.sin(t * 2.2 + seed)) * 0.006; // never below 0, or feet sink into the road
 
-  const swing = (phase: number, amp: number) => {
+  // Gait phase for a distance walked, with the leg cycle capped at MAX_CYCLE_HZ (see above).
+  const travelTime = Math.max(0.05, dur * travelSpan(cue));
+  const speed = dist / travelTime;
+  const gait = (stride: number, maxHz: number) => (walked / Math.max(stride, speed / maxHz)) * Math.PI * 2;
+  // Legs and arms ease in over the first steps and settle over the last ones. Without this a walker
+  // who arrives stops mid-stride, and the limbs snap to standing in one frame (a visible flash).
+  const settle = dist > 0.01 ? smooth(clamp01(Math.min(walked, dist - walked) / SETTLE_DIST)) : 1;
+  const swing = (phase: number, amp0: number) => {
+    const amp = amp0 * settle;
     pose.leg = Math.sin(phase) * amp;
     pose.armL = Math.sin(phase) * amp * 0.85;
     pose.armR = -Math.sin(phase) * amp * 0.85;
-    pose.y = Math.abs(Math.cos(phase)) * 0.06;
+    // No bob here: Actor stands the body on its lowest shoe, which dips it as the legs part.
+    pose.y = 0;
   };
 
   switch (cue.move) {
@@ -93,17 +125,17 @@ export function poseAt(cue: ActorCue, p: number, dur: number, seed: number, othe
     case "run": {
       pose.yaw = travelYaw;
       const run = cue.move === "run";
-      if (moving) swing((walked / (run ? STRIDE * 1.4 : STRIDE)) * Math.PI * 2, run ? 0.9 : 0.55);
-      pose.lean = run && moving ? 0.18 : 0;
+      if (moving) swing(gait(run ? STRIDE * 1.4 : STRIDE, run ? MAX_RUN_HZ : MAX_CYCLE_HZ), run ? 0.9 : 0.55);
+      pose.lean = run && moving ? 0.18 * settle : 0;
       break;
     }
     case "walkBack": {
       pose.yaw = travelYaw + Math.PI; // faces away from where it is going
       if (moving) {
-        swing(-(walked / (STRIDE * 0.8)) * Math.PI * 2, 0.5);
-        pose.lean = -0.08;
+        swing(-gait(STRIDE * 0.8, MAX_CYCLE_HZ), 0.5);
+        pose.lean = -0.08 * settle;
         // Glances back over the shoulder now and then.
-        pose.headYaw = Math.max(0, Math.sin(t * 1.3 + seed)) * 0.9 * (seed % 2 ? 1 : -1);
+        pose.headYaw = Math.max(0, Math.sin(t * 1.3 + seed)) * 0.9 * settle * (seed % 2 ? 1 : -1);
       } else pose.y = breathe;
       break;
     }
@@ -116,7 +148,7 @@ export function poseAt(cue: ActorCue, p: number, dur: number, seed: number, othe
     case "turnWalk": {
       const kk = smooth(clamp01((p - (cue.delay ?? 0)) / 0.32));
       pose.yaw = angleLerp(deg(cue.face ?? 0), travelYaw, kk);
-      if (moving) swing((walked / STRIDE) * Math.PI * 2, 0.5);
+      if (moving) swing(gait(STRIDE, MAX_CYCLE_HZ), 0.5);
       else pose.y = breathe;
       break;
     }
@@ -151,8 +183,8 @@ export function poseAt(cue: ActorCue, p: number, dur: number, seed: number, othe
     case "bump": {
       pose.yaw = travelYaw + Math.PI;
       if (k < 1) {
-        swing(-(walked / (STRIDE * 0.8)) * Math.PI * 2, 0.5);
-        pose.lean = -0.08;
+        swing(-gait(STRIDE * 0.8, MAX_CYCLE_HZ), 0.5);
+        pose.lean = -0.08 * settle;
       } else {
         const f = smooth(clamp01((p - (cue.delay ?? 0) - 0.5) / 0.14));
         pose.fall = -1.45 * f;

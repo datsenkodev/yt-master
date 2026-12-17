@@ -6,9 +6,23 @@
 Reads src/town/stories/<id>.json and writes public/town/<id>/voice.wav and timing.json.
 Needs models/kokoro-v1.0.onnx and models/voices-v1.0.bin (see README). Runs on CPU.
 
-Captions come from the story text itself, so they are always spelled right. Each phrase
-(split at punctuation) is spoken separately, which gives its exact start and end; words
-inside a phrase get time in proportion to their length.
+Each sentence is spoken whole, and the pauses between sentences (longer after "...") are set
+here, because the voice barely pauses on its own. Kokoro picks its speaking style from how long
+the input is, and short inputs get its flattest, most monotone style; that is why the first video
+sounded flat. So every sentence is spoken with the style Kokoro uses for a long passage
+(STYLE_ROW), which gives a livelier read with more rise and fall. Phrase starts inside a sentence
+are found from the short pauses at commas, and words get time in proportion to their length.
+Captions come from the story text itself, so they are always spelled right.
+
+Story options that shape the read (all optional):
+  "voice": a Kokoro voice, or two blended as "am_puck:0.7,am_michael:0.3"
+  "speed": overall pace (default 1.0)
+  per beat "say": the same words as "text" with different punctuation, to direct the delivery
+         (for example "Except... the dog." for a comic pause; captions still show "text")
+  per beat "speed": pace for this beat only, times the overall pace
+  per beat "pause": extra silence in seconds before this beat
+Afterwards the voice gets a light polish (cleaner lows, a little presence, gentle compression and a
+small room), which takes the dry, boxed-in edge off synthetic speech.
 """
 import json, os, re, sys
 import numpy as np
@@ -22,25 +36,12 @@ MODELS = os.path.join(REPO, "models")
 SR = 24000
 FPS = 30
 LEAD_IN = 0.25  # silence before the first word
-BEAT_GAP = 0.35  # silence between beats (the cut happens here)
+BEAT_GAP = 0.45  # silence between beats (the cut happens here)
 TAIL = 1.0  # hold the last shot after the last word
-PAUSE = {",": 0.12, ";": 0.2, ":": 0.2, ".": 0.3, "!": 0.3, "?": 0.3}
 MAX_WORDS = 3  # words per caption line
-
-
-def phrases(text):
-    """Split a beat into phrases at punctuation, keeping the punctuation."""
-    parts = re.findall(r"[^,.;:!?]+[,.;:!?]*", text)
-    return [p.strip() for p in parts if p.strip()]
-
-
-def trim(samples, thr=0.012):
-    loud = np.where(np.abs(samples) > thr)[0]
-    if len(loud) == 0:
-        return samples
-    a = max(0, loud[0] - int(0.02 * SR))
-    b = min(len(samples), loud[-1] + int(0.04 * SR))
-    return samples[a:b]
+SENTENCE_PAUSE = 0.3  # between sentences inside a beat
+DOTS_PAUSE = 0.55  # after "..." (comic timing)
+STYLE_ROW = 200  # Kokoro style for a ~200-token passage: more expressive than a short line's style
 
 
 def chunks(words):
@@ -51,48 +52,236 @@ def chunks(words):
     return [words[i:i + size] for i in range(0, n, size)]
 
 
+def tokens(text):
+    return text.split()
+
+
+def bare(word):
+    return re.sub(r"[^a-z0-9']", "", word.lower())
+
+
+def sentences(words):
+    """Split a beat into sentences: after . ! ? or ... (a "..." mid-sentence also splits, for its pause)."""
+    out, cur = [], []
+    for w in words:
+        cur.append(w)
+        if re.search(r"([.!?]|\u2026)[\"')]*$", w):
+            out.append(cur)
+            cur = []
+    if cur:
+        out.append(cur)
+    return out
+
+
+def phrase_lengths(words):
+    """Number of words in each phrase; a phrase ends at a word carrying , . ; : ! ? or ..."""
+    out, n = [], 0
+    for w in words:
+        n += 1
+        if re.search(r"[,.;:!?\u2026]$", w):
+            out.append(n)
+            n = 0
+    if n:
+        out.append(n)
+    return out
+
+
+def voice_style(tts, spec):
+    """'am_puck' or a blend like 'am_puck:0.7,am_michael:0.3', fixed to the STYLE_ROW style."""
+    style, total = None, 0.0
+    for part in spec.split(","):
+        name, _, w = part.partition(":")
+        w = float(w or 1)
+        v = tts.get_voice_style(name.strip()) * w
+        style = v if style is None else style + v
+        total += w
+    style = style / total
+    return np.repeat(style[STYLE_ROW:STYLE_ROW + 1], len(style), axis=0).astype(np.float32)
+
+
+def envelope(x, hop):
+    n = len(x) // hop
+    return np.sqrt((x[: n * hop].reshape(n, hop) ** 2).mean(axis=1) + 1e-12)
+
+
+def trim(x, thr=0.012):
+    loud = np.where(np.abs(x) > thr)[0]
+    if len(loud) == 0:
+        return x
+    return x[max(0, loud[0] - int(0.02 * SR)): loud[-1] + int(0.06 * SR)]
+
+
+def cut_points(x, lengths, weights=None):
+    """Where each phrase starts and ends inside one spoken beat, from the pauses in the audio."""
+    hop = int(0.01 * SR)
+    env = envelope(x, hop)
+    quiet = env < max(env.max() * 0.06, 1e-4)
+    # silent runs of at least 50 ms: (start, end) in seconds
+    runs, i = [], 0
+    while i < len(quiet):
+        if quiet[i]:
+            j = i
+            while j < len(quiet) and quiet[j]:
+                j += 1
+            if j - i >= 5 and i > 0 and j < len(quiet):
+                runs.append((i * 0.01, j * 0.01))
+            i = j
+        else:
+            i += 1
+    dur = len(x) / SR
+    weights = weights or lengths
+    total = sum(weights)
+    bounds, prev, acc = [], 0.0, 0
+    for n in weights[:-1]:
+        acc += n
+        want = dur * acc / total
+        cands = [r for r in runs if r[0] > prev + 0.1]
+        if cands:
+            r = min(cands, key=lambda r: abs((r[0] + r[1]) / 2 - want))
+            if abs((r[0] + r[1]) / 2 - want) < dur * 0.25:
+                bounds.append(r)
+                prev = r[1]
+                continue
+        bounds.append((want, want))
+        prev = want
+    starts = [0.0] + [b[1] for b in bounds]
+    ends = [b[0] for b in bounds] + [dur]
+    return list(zip(starts, ends))
+
+
+# ---- light polish: all in numpy, no extra installs ----
+
+def biquad(x, kind, f, q=0.707, gain_db=0.0):
+    a_ = 10 ** (gain_db / 40)
+    w = 2 * np.pi * f / SR
+    cw, sw = np.cos(w), np.sin(w)
+    al = sw / (2 * q)
+    if kind == "highpass":
+        b = [(1 + cw) / 2, -(1 + cw), (1 + cw) / 2]
+        a = [1 + al, -2 * cw, 1 - al]
+    else:  # peak
+        b = [1 + al * a_, -2 * cw, 1 - al * a_]
+        a = [1 + al / a_, -2 * cw, 1 - al / a_]
+    b = [v / a[0] for v in b]
+    a = [v / a[0] for v in a]
+    y = np.zeros_like(x)
+    x1 = x2 = y1 = y2 = 0.0
+    for n, xn in enumerate(x.tolist()):
+        yn = b[0] * xn + b[1] * x1 + b[2] * x2 - a[1] * y1 - a[2] * y2
+        x2, x1, y2, y1 = x1, xn, y1, yn
+        y[n] = yn
+    return y
+
+
+def compress(x, thr_db=-22.0, ratio=2.5, attack=0.005, release=0.08):
+    hop = int(0.005 * SR)
+    env = envelope(x, hop)
+    level = 20 * np.log10(env + 1e-9)
+    over = np.maximum(0, level - thr_db)
+    gain_db = -over * (1 - 1 / ratio)
+    smooth = np.zeros_like(gain_db)
+    g = 0.0
+    ka, kr = np.exp(-hop / SR / attack), np.exp(-hop / SR / release)
+    for i, t in enumerate(gain_db):
+        k = ka if t < g else kr
+        g = k * g + (1 - k) * t
+        smooth[i] = g
+    gains = np.repeat(10 ** (smooth / 20), hop)
+    gains = np.concatenate([gains, np.full(len(x) - len(gains), gains[-1] if len(gains) else 1.0)])
+    return x * gains
+
+
+def room(x, size=0.28, wet=0.07):
+    rng = np.random.default_rng(7)
+    n = int(size * SR)
+    t = np.arange(n) / SR
+    ir = rng.standard_normal(n) * np.exp(-t / (size / 6.9))
+    ir[: int(0.008 * SR)] = 0  # first reflection after 8 ms
+    ir = np.convolve(ir, np.ones(6) / 6, mode="same")  # soften the tail
+    ir /= np.sqrt((ir ** 2).sum())
+    m = len(x) + n
+    nfft = 1 << (m - 1).bit_length()
+    tail = np.fft.irfft(np.fft.rfft(x, nfft) * np.fft.rfft(ir, nfft), nfft)[: len(x)]
+    return x + wet * tail
+
+
+def polish(x):
+    x = biquad(x, "highpass", 75)
+    x = biquad(x, "peak", 250, 1.0, -1.5)  # less boxiness
+    x = biquad(x, "peak", 3500, 0.9, 2.0)  # presence: words cut through music and phone speakers
+    x = compress(x)
+    x = room(x)
+    return x
+
+
 def main():
     sid = sys.argv[1]
     with open(os.path.join(STUDIO, "src", "town", "stories", f"{sid}.json"), encoding="utf-8") as fh:
         story = json.load(fh)
-    voice = story.get("voice", "am_michael")
-    speed = float(story.get("speed", 0.92))
+    voice = story.get("voice", "am_puck")
+    speed = float(story.get("speed", 1.0))
     out_dir = os.path.join(STUDIO, "public", "town", sid)
     os.makedirs(out_dir, exist_ok=True)
 
     tts = Kokoro(os.path.join(MODELS, "kokoro-v1.0.onnx"), os.path.join(MODELS, "voices-v1.0.bin"))
+    style = voice_style(tts, voice)
     track = [np.zeros(int(LEAD_IN * SR), dtype=np.float32)]
     t = LEAD_IN
     beats, words, chunk_id = [], [], 0
     for bi, beat in enumerate(story["beats"]):
-        start = 0.0 if bi == 0 else t
-        for ph in phrases(beat["text"]):
-            samples, rate = tts.create(ph, voice=voice, speed=speed, lang="en-us")
-            assert rate == SR, rate
-            samples = trim(samples.astype(np.float32))
-            d = len(samples) / SR
-            ws = ph.split()
-            weights = [len(re.sub(r"[^A-Za-z0-9']", "", w)) + 1.5 for w in ws]
-            total = sum(weights)
-            cursor = t
-            spans = []
-            for w, wt in zip(ws, weights):
-                wd = d * wt / total
-                spans.append((cursor, cursor + wd, w))
-                cursor += wd
-            # Caption lines never cross a phrase boundary.
-            i = 0
-            for line in chunks(ws):
-                for _ in line:
-                    a, b, w = spans[i]
-                    words.append({"start": round(a, 3), "end": round(b, 3), "word": w, "chunk": chunk_id})
-                    i += 1
-                chunk_id += 1
-            track.append(samples)
-            t += d
-            pause = PAUSE.get(ph[-1], 0.06)
+        shown = tokens(beat["text"])
+        said = tokens(beat.get("say", beat["text"]))
+        if [bare(w) for w in shown] != [bare(w) for w in said]:
+            sys.exit(f"beat {bi + 1}: \"say\" must have the same words as \"text\", only punctuation may differ")
+        pause = float(beat.get("pause", 0))
+        if pause:
             track.append(np.zeros(int(pause * SR), dtype=np.float32))
             t += pause
+        start = 0.0 if bi == 0 else t - pause
+        # Speak each sentence whole (keeps its natural rise and fall) and set the pauses between
+        # sentences ourselves: the voice barely pauses on its own. "..." gets a longer, comic pause.
+        pace = speed * float(beat.get("speed", 1.0))
+        k = 0
+        parts = []
+        for seg in sentences(said):
+            sw = said[k:k + len(seg)]
+            audio, rate = tts.create(" ".join(sw), voice=style, speed=pace, lang="en-us")
+            assert rate == SR, rate
+            audio = trim(audio.astype(np.float32))
+            lengths = phrase_lengths(sw)
+            letters, j = [], 0
+            for n in lengths:
+                letters.append(sum(len(bare(w)) + 1 for w in sw[j:j + n]))
+                j += n
+            seg_t = t + sum(len(p) for p in parts) / SR
+            j = 0
+            for (a, b), n in zip(cut_points(audio, lengths, letters), lengths):
+                ph_shown = shown[k + j:k + j + n]
+                weights = [len(bare(w)) + 1.5 for w in ph_shown]
+                total = sum(weights)
+                cursor = seg_t + a
+                spans = []
+                for w, wt in zip(ph_shown, weights):
+                    wd = (b - a) * wt / total
+                    spans.append((cursor, cursor + wd, w))
+                    cursor += wd
+                # Caption lines never cross a phrase boundary.
+                i = 0
+                for line in chunks(ph_shown):
+                    for _ in line:
+                        s0, s1, w = spans[i]
+                        words.append({"start": round(s0, 3), "end": round(s1, 3), "word": w, "chunk": chunk_id})
+                        i += 1
+                    chunk_id += 1
+                j += n
+            parts.append(audio)
+            k += len(seg)
+            if k < len(said):
+                gap = DOTS_PAUSE if re.search(r"(\.\.\.|\u2026)\W*$", seg[-1]) else SENTENCE_PAUSE
+                parts.append(np.zeros(int(gap * SR), dtype=np.float32))
+        audio = np.concatenate(parts)
+        track.append(audio)
+        t += len(audio) / SR
         track.append(np.zeros(int(BEAT_GAP * SR), dtype=np.float32))
         t += BEAT_GAP
         beats.append({"start": round(start, 3), "end": round(t, 3)})
@@ -100,9 +289,10 @@ def main():
     t += TAIL
     beats[-1]["end"] = round(t, 3)
 
-    audio = np.concatenate(track)
+    audio = np.concatenate(track).astype(np.float64)
+    audio = polish(audio)
     peak = float(np.max(np.abs(audio))) or 1.0
-    audio = audio * (0.89 / peak)  # about -1 dBFS
+    audio = (audio * (0.89 / peak)).astype(np.float32)  # about -1 dBFS
     sf.write(os.path.join(out_dir, "voice.wav"), audio, SR)
     timing = {"fps": FPS, "duration": round(t, 3), "beats": beats, "words": words}
     with open(os.path.join(out_dir, "timing.json"), "w", encoding="utf-8") as fh:

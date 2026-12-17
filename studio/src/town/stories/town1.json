@@ -2,8 +2,8 @@
   "id": "town1",
   "title": "In this town, everyone walks backwards",
   "label": "FICTION",
-  "voice": "am_michael",
-  "speed": 0.92,
+  "voice": "am_puck",
+  "speed": 1.18,
   "beats": [
     {
       "text": "In this town, everyone walks backwards.",
@@ -45,6 +45,7 @@
     },
     {
       "text": "But me? I walk forwards.",
+      "say": "But me?... I walk forwards!",
       "place": "street",
       "camera": { "shot": "track", "on": "hero", "side": 10 },
       "actors": [
@@ -54,6 +55,7 @@
     },
     {
       "text": "Nobody knows why. It's just how it's always been.",
+      "say": "Nobody knows why... It's just how it's always been.",
       "place": "plaza",
       "camera": { "shot": "wide", "on": [0, -3], "side": -12 },
       "actors": [
@@ -75,6 +77,7 @@
     },
     {
       "text": "Everyone stopped. The whole town stared at me.",
+      "say": "Everyone stopped... The whole town stared at me.",
       "place": "street",
       "camera": { "shot": "wide", "on": [0, -6.5], "side": 0 },
       "actors": [
@@ -112,11 +115,12 @@
       "camera": { "shot": "medium", "on": "baker", "side": -20 },
       "actors": [
         { "who": "baker", "at": [3.6, -9], "to": [2.8, -6], "move": "turnWalk", "face": 180 },
-        { "who": "mailman", "at": [-3.6, -11], "to": [-2.8, -7.5], "move": "turnWalk", "face": 180, "delay": 0.45 }
+        { "who": "mailman", "at": [-3.6, -11], "to": [-3.0, -8.6], "move": "turnWalk", "face": 180, "delay": 0.25 }
       ]
     },
     {
       "text": "Turns out, nobody wanted to be the first one.",
+      "say": "Turns out... nobody wanted to be the first one!",
       "place": "street",
       "camera": { "shot": "wide", "on": [0, -6], "side": -6 },
       "actors": [
@@ -144,6 +148,9 @@
     },
     {
       "text": "Except the dog.",
+      "say": "Except... the dog.",
+      "pause": 0.3,
+      "speed": 0.9,
       "place": "street",
       "camera": { "shot": "low", "on": "dog", "side": 12 },
       "actors": [

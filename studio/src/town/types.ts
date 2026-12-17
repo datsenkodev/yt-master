@@ -23,6 +23,9 @@ export type Beat = {
   camera: { shot: ShotName; on?: string | Vec2; side?: number };
   actors: ActorCue[];
   title?: string; // optional big text at the top of the screen
+  say?: string; // same words as text, punctuation changed to direct the voice ("Except... the dog.")
+  speed?: number; // voice pace for this beat, times the story's speed
+  pause?: number; // extra silence in seconds before this beat
 };
 
 export type TownStory = {

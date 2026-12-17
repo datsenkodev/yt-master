@@ -47,7 +47,8 @@ const Person: React.FC<{ m: CastMember; pose: Pose }> = ({ m, pose }) => {
       {[-1, 1].map((side) => (
         <group key={side} position={[side * 0.18, 0.9, 0]} rotation={[side * pose.leg, 0, 0]}>
           <Block p={[0, -0.42, 0]} s={[0.3, 0.84, 0.32]} c={pants} />
-          <Block p={[0, -0.84, 0.05]} s={[0.32, 0.12, 0.42]} c="#2a2320" />
+          {/* Shoe is a little bigger than the leg on every side, so no shoe face lies on a leg face. */}
+          <Block p={[0, -0.835, 0.05]} s={[0.34, 0.13, 0.44]} c="#2a2320" />
         </group>
       ))}
       {/* torso */}
@@ -88,7 +89,7 @@ const Person: React.FC<{ m: CastMember; pose: Pose }> = ({ m, pose }) => {
         {m.hat === "cap" && (
           <group>
             <Block p={[0, 0.64, 0]} s={[0.64, 0.14, 0.64]} c={hatColor} />
-            <Block p={[0, 0.6, 0.42]} s={[0.5, 0.05, 0.3]} c={hatColor} />
+            <Block p={[0, 0.6, 0.42]} s={[0.5, 0.05, 0.3]} c={hatColor} shadow={false} />
           </group>
         )}
         {m.hat === "chef" && (
@@ -99,7 +100,7 @@ const Person: React.FC<{ m: CastMember; pose: Pose }> = ({ m, pose }) => {
         )}
         {m.hat === "tophat" && (
           <group>
-            <Block p={[0, 0.62, 0]} s={[0.84, 0.05, 0.84]} c={hatColor} />
+            <Block p={[0, 0.62, 0]} s={[0.84, 0.05, 0.84]} c={hatColor} shadow={false} />
             <Block p={[0, 0.9, 0]} s={[0.5, 0.52, 0.5]} c={hatColor} />
             <Block p={[0, 0.7, 0]} s={[0.52, 0.08, 0.52]} c="#b8282f" />
           </group>
@@ -139,13 +140,40 @@ const Dog: React.FC<{ m: CastMember; pose: Pose }> = ({ m, pose }) => {
 };
 
 /** A cast member at a pose. The group origin sits on the ground between the feet. */
-export const Actor: React.FC<{ m: CastMember; pose: Pose }> = ({ m, pose }) => (
-  <group position={[pose.x, pose.y, pose.z]} rotation={[0, pose.yaw, 0]} scale={m.scale ?? 1}>
-    <group rotation={[pose.fall + pose.lean, 0, 0]} position={[0, pose.fall ? 0.08 * Math.abs(pose.fall) : 0, 0]}>
-      {m.kind === "dog" ? <Dog m={m} pose={pose} /> : <Person m={m} pose={pose} />}
+// Height of the paving (LAYERS.pavement in Places.tsx) plus a hair, so soles never lie on a ground face.
+const FLOOR = 0.034;
+const SOLE = { y: -0.9, z: [-0.17, 0.27] }; // shoe sole relative to the hip (hip is 0.9 above the origin)
+
+/**
+ * How high to lift a walker so the lowest shoe corner just touches the floor. Done from the real leg
+ * angles, so a planted foot stays on the road (no gap opening and closing under the sole, no toe
+ * sinking into the road) and the body dips naturally when the legs are apart.
+ */
+function standHeight(pose: Pose): number {
+  const lean = pose.lean;
+  let low = Infinity;
+  for (const side of [-1, 1]) {
+    const th = side * pose.leg;
+    for (const z0 of SOLE.z) {
+      const y1 = 0.9 + SOLE.y * Math.cos(th) - z0 * Math.sin(th);
+      const z1 = SOLE.y * Math.sin(th) + z0 * Math.cos(th);
+      low = Math.min(low, y1 * Math.cos(lean) - z1 * Math.sin(lean));
+    }
+  }
+  return -low;
+}
+
+export const Actor: React.FC<{ m: CastMember; pose: Pose }> = ({ m, pose }) => {
+  const scale = m.scale ?? 1;
+  const lift = m.kind === "dog" || pose.fall ? FLOOR : FLOOR + standHeight(pose) * scale;
+  return (
+    <group position={[pose.x, pose.y + lift, pose.z]} rotation={[0, pose.yaw, 0]} scale={scale}>
+      <group rotation={[pose.fall + pose.lean, 0, 0]} position={[0, pose.fall ? 0.08 * Math.abs(pose.fall) : 0, 0]}>
+        {m.kind === "dog" ? <Dog m={m} pose={pose} /> : <Person m={m} pose={pose} />}
+      </group>
     </group>
-  </group>
-);
+  );
+};
 
 /** Eye height in metres, used to aim the camera. */
 export const eyeHeight = (m: CastMember) => (m.kind === "dog" ? 0.9 : 2.1) * (m.scale ?? 1);

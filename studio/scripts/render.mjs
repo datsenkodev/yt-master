@@ -4,10 +4,13 @@
 // Optional: --frames=0-90 renders a slice, --still=120 saves one frame as PNG (quick checks).
 // REMOTION_GL picks the WebGL backend for 3D stories: "angle" (default, uses your graphics card),
 // "swangle" (CPU only, slower; use it on a machine without a GPU). CONCURRENCY sets parallel tabs.
+// After a video renders, scripts/check_flicker.py looks for anything that flashes for a frame or
+// two (z-fighting, shadow shimmer). The render fails if it finds some; --no-check skips it.
 import { bundle } from "@remotion/bundler";
 import { renderMedia, renderStill, selectComposition } from "@remotion/renderer";
 import path from "node:path";
 import fs from "node:fs";
+import { spawnSync } from "node:child_process";
 
 const args = process.argv.slice(2);
 const id = args.find((a) => !a.startsWith("--")) ?? "part1";
@@ -50,4 +53,17 @@ if (still !== undefined) {
     },
   });
   console.log("rendered", out);
+  if (!args.includes("--no-check")) {
+    const venv = path.resolve("..", ".venv-media", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
+    const python = process.env.PYTHON || (fs.existsSync(venv) ? venv : process.platform === "win32" ? "python" : "python3");
+    const check = spawnSync(python, [path.resolve("scripts/check_flicker.py"), out], { stdio: "inherit" });
+    if (check.error) {
+      console.error("flicker check could not run:", check.error.message, "(needs Python with numpy; set PYTHON, or pass --no-check)");
+      process.exit(1);
+    }
+    if (check.status !== 0) {
+      console.error("FLICKER: look at the pictures in out/flicker/, fix the scene, and render again.");
+      process.exit(1);
+    }
+  }
 }

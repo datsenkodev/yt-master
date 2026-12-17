@@ -1,7 +1,18 @@
 import React from "react";
+import * as THREE from "three";
 import { Block } from "./Character";
 
 type V3 = [number, number, number];
+
+// Heights of flat surfaces that lie on top of each other. Two faces at (nearly) the same height
+// fight over which one the graphics card draws, and the loser shows through in flashing patches.
+// Keep every layer at least LAYER_GAP above the one under it, or the GPU cannot tell which one is on top and they flicker.
+export const LAYER_GAP = 0.02;
+export const LAYERS = {
+  grass: 0,
+  pavement: 0.03, // road and plaza paving
+  marking: 0.06, // top of road dashes and paving lines
+} as const;
 
 const Ground: React.FC<{ c: string; p?: V3; s: [number, number] }> = ({ c, p = [0, 0, 0], s }) => (
   <mesh position={p} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
@@ -86,9 +97,9 @@ export const Street: React.FC = () => {
   return (
     <group>
       <Ground c="#7cbf5a" s={[400, 400]} />
-      <Ground c="#5b5e66" p={[0, 0.01, -30]} s={[6, 140]} />
+      <Ground c="#5b5e66" p={[0, LAYERS.pavement, -30]} s={[6, 140]} />
       {Array.from({ length: 30 }, (_, i) => (
-        <Block key={i} p={[0, 0.025, 20 - i * 4.5]} s={[0.18, 0.02, 2]} c="#f2d04b" shadow={false} />
+        <Block key={i} p={[0, LAYERS.marking - 0.01, 20 - i * 4.5]} s={[0.18, 0.02, 2]} c="#f2d04b" shadow={false} />
       ))}
       <Block p={[4.25, 0.06, -30]} s={[2.5, 0.12, 140]} c="#c9c4ba" shadow={false} />
       <Block p={[-4.25, 0.06, -30]} s={[2.5, 0.12, 140]} c="#c9c4ba" shadow={false} />
@@ -111,21 +122,30 @@ export const Street: React.FC = () => {
 export const Plaza: React.FC = () => (
   <group>
     <Ground c="#7cbf5a" s={[400, 400]} />
-    <Ground c="#d8c8a8" p={[0, 0.01, -4]} s={[30, 30]} />
+    <Ground c="#d8c8a8" p={[0, LAYERS.pavement, -4]} s={[30, 30]} />
     {Array.from({ length: 15 }, (_, i) => (
       <group key={i}>
-        <Block p={[-14 + i * 2, 0.015, -4]} s={[0.06, 0.01, 30]} c="#c4b38f" shadow={false} />
-        <Block p={[0, 0.015, -18 + i * 2]} s={[30, 0.01, 0.06]} c="#c4b38f" shadow={false} />
+        <Block p={[-14 + i * 2, LAYERS.marking - 0.01, -4]} s={[0.06, 0.02, 30]} c="#c4b38f" shadow={false} />
+        <Block p={[0, LAYERS.marking - 0.01, -18 + i * 2]} s={[30, 0.02, 0.06]} c="#c4b38f" shadow={false} />
       </group>
     ))}
     {/* fountain */}
     <group position={[0, 0, -6]}>
+      {/* Basin: outer wall, a stone ring on top, a short inner wall, and the water 10 cm below the ring. */}
       <mesh position={[0, 0.3, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[2.2, 2.3, 0.6, 12]} />
+        <cylinderGeometry args={[2.2, 2.3, 0.6, 12, 1, true]} />
         <meshStandardMaterial color="#b9b6ae" roughness={0.9} flatShading />
       </mesh>
-      <mesh position={[0, 0.55, 0]}>
-        <cylinderGeometry args={[1.95, 1.95, 0.1, 12]} />
+      <mesh position={[0, 0.6, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <ringGeometry args={[1.95, 2.2, 12]} />
+        <meshStandardMaterial color="#c6c3bb" roughness={0.9} flatShading />
+      </mesh>
+      <mesh position={[0, 0.55, 0]} receiveShadow>
+        <cylinderGeometry args={[1.95, 1.95, 0.1, 12, 1, true]} />
+        <meshStandardMaterial color="#a9a69e" roughness={0.9} flatShading side={THREE.BackSide} />
+      </mesh>
+      <mesh position={[0, 0.25, 0]} receiveShadow>
+        <cylinderGeometry args={[1.94, 1.94, 0.5, 12]} />
         <meshStandardMaterial color="#5fb3e6" roughness={0.3} />
       </mesh>
       <Block p={[0, 1.2, 0]} s={[0.4, 1.4, 0.4]} c="#b9b6ae" />
