@@ -3,12 +3,15 @@
 //   node scripts/write_story.mjs prompt "everyone has to whisper"          print a prompt to paste into any chat AI
 //   node scripts/write_story.mjs gemini "everyone has to whisper" town2    write src/town/stories/town2.json with Gemini (free tier)
 //   node scripts/write_story.mjs check town2                               check a story file against the library
+//   node scripts/write_story.mjs fix town2                                 rewrite British spellings in American English
 //
+// Stories are written for a US audience, in American English ("walk forward", "color", "mom").
 // The model only picks from the library (cast, places, moves, shots), so every story renders
 // with the same characters and nothing has to be drawn or generated.
 // For `gemini`, set GEMINI_API_KEY (free key from Google AI Studio). GEMINI_MODEL picks the model.
 import fs from "node:fs";
 import path from "node:path";
+import { findBritish, toAmerican, storyTexts } from "./us_english.mjs";
 
 const STUDIO = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const LIB = JSON.parse(fs.readFileSync(path.join(STUDIO, "src/town/library.json"), "utf8"));
@@ -22,6 +25,9 @@ function buildPrompt(idea, id) {
   const moves = Object.entries(LIB.moves).map(([k, v]) => `- ${k}: ${v}`).join("\n");
   const shots = Object.entries(LIB.shots).map(([k, v]) => `- ${k}: ${v}`).join("\n");
   return `You write short, funny, wholesome "In this town" stories for a vertical video (YouTube Short).
+The audience is in the United States. Write in natural, everyday American English: American spelling and
+words ("forward", "backward", "toward", "color", "neighbor", "mom", "sidewalk", "vacation", "trash"),
+correct grammar, and references a US viewer gets right away (no pounds, no "mates", no "queue").
 
 Format: a calm narrator in the first person. Beat 1 starts with "In this town," and states one strange rule.
 Then a quick roll call of townspeople who follow the rule, then "But me?" and how the narrator is different,
@@ -41,20 +47,20 @@ ${places}
 ${moves}
 - Only use these camera shots ("on" is an actor id in that beat, or an [x, z] point; "side" is degrees, -40..40):
 ${shots}
-- Positions are [x, z] in metres. The camera looks from +z towards -z. Moving to a smaller z means walking away from the camera.
+- Positions are [x, z] in meters. The camera looks from +z toward -z. Moving to a smaller z means walking away from the camera.
 - "face" is the yaw in degrees: 0 faces the camera, 180 faces away, 90 faces +x, -90 faces -x.
-- Keep 1.2 m or more between actors in the same beat. Walks cover 2 to 8 metres per beat.
+- Keep 1.2 m or more between actors in the same beat. Walks cover 2 to 8 meters per beat.
 - Put "title": "IN THIS TOWN" on the first beat only.
 - Direct the voice like a comedy narrator: on beats that need it, add "say" with the same words as "text"
   but punctuation that shapes the delivery ("..." for a pause before a punchline, "!" for surprise, "?" for a question).
   Optional per beat: "pause" (0 to 1.5 s of silence before the beat, for comic timing) and "speed" (0.75 to 1.25).
-- Keep walking speeds natural: about 1 to 2 metres per second (a beat lasts about one second per 2.6 words).
+- Keep walking speeds natural: about 1 to 2 meters per second (a beat lasts about one second per 2.6 words).
 
 Reply with only the JSON object, no other text. Here is a complete example of the format:
 ${JSON.stringify(example)}`;
 }
 
-// Fastest an actor may travel, in metres per second. Faster than this looks like sliding,
+// Fastest an actor may travel, in meters per second. Faster than this looks like sliding,
 // and legs that swing that fast flicker at 30 fps.
 const MAX_SPEED = { walk: 2.6, walkBack: 2.6, turnWalk: 2.6, bump: 2.6, run: 4.5 };
 // Share of a beat spent travelling, per move (same numbers as travelSpan in src/town/motion.ts).
@@ -69,6 +75,10 @@ const travelSpan = (a) => {
 export function checkStory(s, timing) {
   const errors = [];
   if (!s || typeof s !== "object") return ["not a JSON object"];
+  for (const [where, text] of storyTexts(s)) {
+    const uk = findBritish(text);
+    if (uk.length) errors.push(`${where}: use American English (${uk.map((u) => `"${u.word}" -> "${u.us}"`).join(", ")}); run: npm run story -- fix ${s.id ?? "<id>"}`);
+  }
   if (!/^[a-z0-9-]+$/.test(s.id ?? "")) errors.push("id must be lowercase letters, digits or dashes");
   if (!Array.isArray(s.beats) || s.beats.length < 3) return [...errors, "beats must be a list of at least 3"];
   if (!/^in this town/i.test(s.beats[0].text ?? "")) errors.push('beat 1 must start with "In this town"');
@@ -165,6 +175,24 @@ async function main() {
       process.exit(1);
     }
     console.log(`${a}: OK`);
+  } else if (cmd === "fix") {
+    if (!a) throw new Error("Usage: write_story.mjs fix <id>");
+    const file = path.join(STORIES, `${a}.json`);
+    const raw = fs.readFileSync(file, "utf8");
+    const story = JSON.parse(raw);
+    let out = raw;
+    let n = 0;
+    // Replace inside the file text, so the file keeps its layout.
+    for (const [, text] of storyTexts(story)) {
+      const us = toAmerican(text);
+      if (us !== text) {
+        out = out.split(JSON.stringify(text)).join(JSON.stringify(us));
+        n++;
+      }
+    }
+    JSON.parse(out); // still valid
+    fs.writeFileSync(file, out);
+    console.log(`${a}: ${n ? `${n} lines changed to American English` : "already American English"}`);
   } else if (cmd === "gemini") {
     if (!a || !b) throw new Error('Usage: write_story.mjs gemini "story idea" <id>');
     let prompt = buildPrompt(a, b);
@@ -174,6 +202,8 @@ async function main() {
       try {
         story = parseJson(await askGemini(prompt));
         story.id = b;
+        for (const k of ["title"]) if (story[k]) story[k] = toAmerican(story[k]);
+        for (const beat of story.beats ?? []) for (const k of ["text", "say", "title"]) if (beat[k]) beat[k] = toAmerican(beat[k]);
         errors = checkStory(story);
       } catch (e) {
         errors = [String(e.message ?? e)];
@@ -190,7 +220,7 @@ async function main() {
     }
     throw new Error("Gemini did not produce a valid story in 3 tries. Try another idea or use the `prompt` command.");
   } else {
-    console.log('Commands: prompt "idea" [id] | gemini "idea" <id> | check <id>');
+    console.log('Commands: prompt "idea" [id] | gemini "idea" <id> | check <id> | fix <id>');
   }
 }
 

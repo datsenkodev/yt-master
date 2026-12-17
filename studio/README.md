@@ -86,13 +86,16 @@ The town, the characters, the moves and the camera shots are listed in `src/town
 ```
 npm run story -- prompt "everyone has to whisper" town2     # prompt to paste into any chat AI
 npm run story -- gemini "everyone has to whisper" town2     # or let Gemini write it (needs GEMINI_API_KEY)
+npm run story -- fix town2                                  # British spellings -> American English
 npm run story -- check town2                                # check a story before rendering
 ../.venv-media/bin/python scripts/town_voice.py town2
 npm run render -- town2
 ```
 
 If you paste the prompt into a chat AI, save its JSON reply as `src/town/stories/town2.json` and run `check`.
-The checker catches unknown characters, places outside the map, people moving faster than a
+Stories are for a US audience, in American English. The checker and the voice step refuse British
+spellings and words ("forwards", "colour", "mum"); the list is `src/town/us-english.json`.
+The checker also catches unknown characters, places outside the map, people moving faster than a
 natural walk or run (which makes legs flicker), and stories that run over a minute.
 
 ### Direct the voice
@@ -111,7 +114,7 @@ uses for long passages, which has more rise and fall than its default for short 
 
 | File | What it holds |
 |---|---|
-| `src/town/library.json` | Cast (colours, hats, extras), places, moves, camera shots. Add a character here. |
+| `src/town/library.json` | Cast (colors, hats, extras), places, moves, camera shots. Add a character here. |
 | `src/town/Character.tsx` | The blocky person and dog models. |
 | `src/town/Places.tsx` | Main Street and the town square. Add a new place here and to `PLACES`. |
 | `src/town/motion.ts` | Walk, walk backwards, run, cheer, wave, shrug, stare, turn, bump. |

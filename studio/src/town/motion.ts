@@ -31,11 +31,11 @@ const angleLerp = (a: number, b: number, k: number) => {
   return a + d * k;
 };
 
-const STRIDE = 1.1; // metres per full walk cycle
+const STRIDE = 1.1; // meters per full walk cycle
 // Fastest leg cycle we draw, in cycles per second. At 30 fps a faster cycle moves a foot so far between
 // frames that shoes seem to jump or flash, so a fast walker takes longer strides instead.
 export const MAX_CYCLE_HZ = 1.7;
-const SETTLE_DIST = 0.45; // metres over which a walker's stride grows from and shrinks to standing
+const SETTLE_DIST = 0.45; // meters over which a walker's stride grows from and shrinks to standing
 const BLINK = 0.18; // seconds the eyes stay closed
 const MAX_RUN_HZ = 2.4;
 

@@ -1,12 +1,12 @@
 {
   "id": "town1",
-  "title": "In this town, everyone walks backwards",
+  "title": "In this town, everyone walks backward",
   "label": "FICTION",
   "voice": "am_puck",
   "speed": 1.18,
   "beats": [
     {
-      "text": "In this town, everyone walks backwards.",
+      "text": "In this town, everyone walks backward.",
       "title": "IN THIS TOWN",
       "place": "street",
       "camera": { "shot": "wide", "on": [0.5, -4], "side": 8 },
@@ -18,7 +18,7 @@
       ]
     },
     {
-      "text": "The mailman walks backwards.",
+      "text": "The mailman walks backward.",
       "place": "street",
       "camera": { "shot": "medium", "on": "mailman", "side": 22 },
       "actors": [
@@ -27,7 +27,7 @@
       ]
     },
     {
-      "text": "The baker walks backwards.",
+      "text": "The baker walks backward.",
       "place": "plaza",
       "camera": { "shot": "medium", "on": "baker", "side": -18 },
       "actors": [
@@ -36,7 +36,7 @@
       ]
     },
     {
-      "text": "Even the dog walks backwards.",
+      "text": "Even the dog walks backward.",
       "place": "street",
       "camera": { "shot": "low", "on": "dog", "side": -15 },
       "actors": [
@@ -44,8 +44,8 @@
       ]
     },
     {
-      "text": "But me? I walk forwards.",
-      "say": "But me?... I walk forwards!",
+      "text": "But me? I walk forward.",
+      "say": "But me?... I walk forward!",
       "place": "street",
       "camera": { "shot": "track", "on": "hero", "side": 10 },
       "actors": [
@@ -66,7 +66,7 @@
       ]
     },
     {
-      "text": "One morning, I walked forwards, right down Main Street.",
+      "text": "One morning, I walked forward, right down Main Street.",
       "place": "street",
       "camera": { "shot": "track", "on": "hero", "side": -12 },
       "actors": [
@@ -101,7 +101,7 @@
       ]
     },
     {
-      "text": "He turned around, and took one step forwards.",
+      "text": "He turned around and took one step forward.",
       "place": "street",
       "camera": { "shot": "push", "on": "mayor", "side": 25 },
       "actors": [
@@ -134,7 +134,7 @@
       ]
     },
     {
-      "text": "Now in this town, everyone walks forwards.",
+      "text": "Now in this town, everyone walks forward.",
       "place": "street",
       "camera": { "shot": "wide", "on": [0, -3], "side": 6 },
       "actors": [

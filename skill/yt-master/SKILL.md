@@ -1,16 +1,24 @@
 ---
 name: yt-master
 description: >-
-  One video in, scheduled YouTube Shorts out. Give a video file you own. The skill transcribes it,
+  YouTube Shorts for a US audience. Two paths: make an "In this town" 3D story short from code
+  (studio/), or turn a video file you own into Shorts. The clip path transcribes it,
   picks highlights, cuts them to 9:16 with burned-in subtitles, writes titles and descriptions, plans
   posting times, and after one confirmation uploads them to YouTube as private videos with a scheduled
   publish time. Use for "turn this video into shorts and post them", "clip this and schedule it",
-  "yt-master <file>".
+  "yt-master <file>", "make an In this town short".
 ---
 
 # yt-master
 
 One video in. Scheduled Shorts out. Nothing uploads without a "yes".
+
+## Audience: United States
+
+Every Short is for US viewers. Write titles, descriptions, captions and narration in American English
+(spelling and words: "forward", "color", "neighbor", "mom", "vacation"), use US references and units,
+and plan times in US Eastern. The studio's story checker and voice step reject British spellings
+(`studio/src/town/us-english.json`); `npm run story -- fix <id>` rewrites them.
 
 Scripts live in `scripts/` next to this file. Use `YT_PY` for the Python with faster-whisper and yt-dlp
 installed (default `python3`). Use `RUN=runs/<short-name>` for each job.
@@ -19,7 +27,7 @@ installed (default `python3`). Use `RUN=runs/<short-name>` for each job.
 
 1. **Rights.** Ask once: "Is this video yours, or do you have rights to clip it?" If no, stop.
 2. **Setup check.** `"$YT_PY" scripts/transcribe.py --help`. If it fails, say so and stop.
-3. **Language and voice.** Content is English. If `~/.claude/youtube/voice.md` exists, read it. Titles and descriptions follow it.
+3. **Language and voice.** Content is American English for a US audience. If `~/.claude/youtube/voice.md` exists, read it. Titles and descriptions follow it.
 4. **Upload credentials.** Uploading needs `~/.config/yt-master/youtube.json`, which the user creates
    on their own machine with `scripts/auth_youtube.py`. Do not ask for the secret in chat. If the file
    is missing, finish steps 1-6 and stop before upload.
@@ -54,6 +62,22 @@ installed (default `python3`). Use `RUN=runs/<short-name>` for each job.
 10. **Send:** `"$YT_PY" scripts/publish_youtube.py --run $RUN --send`. Report each video link and publish time.
     Stop at the first failure and show the error. Do not retry blindly.
 
+## "In this town" story shorts (studio/)
+
+Run from `studio/`. `PY` is `../.venv-media/bin/python` (`..\.venv-media\Scripts\python` on Windows).
+
+1. **Write:** `npm run story -- prompt "<idea>" <id>` (paste into any chat AI and save the JSON as
+   `src/town/stories/<id>.json`), or `npm run story -- gemini "<idea>" <id>` with `GEMINI_API_KEY`.
+2. **Check and fix:** `npm run story -- fix <id>` then `npm run story -- check <id>`. Fix every problem it lists.
+   Read each line yourself as a US viewer would: natural American English, correct grammar, a clear punchline.
+3. **Voice:** `"$PY" scripts/town_voice.py <id>`, then `npm run story -- check <id>` again (walking speeds use the real timing).
+4. **Render:** `npm run render -- <id>`. It fails if the flicker check finds a flash; look at `out/flicker/`,
+   fix the scene, render again. Open a frame from the middle of every beat before going on.
+5. **Package:** a title under 70 characters that states the strange rule, a short description, and 3 to 5
+   hashtags including `#Shorts`. The video is labeled fiction on screen; keep it that way.
+6. **Upload** only after the user says yes to the exact title, description, visibility and channel.
+   The audience questions (made for kids, altered or synthetic content) are the user's to answer.
+
 ## Rules
 
 - Uploads are always private until `publish_at`. YouTube makes them public then. Do not change this.
@@ -64,7 +88,7 @@ installed (default `python3`). Use `RUN=runs/<short-name>` for each job.
 ## Known limits
 
 - Transcription runs on CPU. A 30-minute video can take several minutes with `base`.
-- The centre crop can cut off a second speaker. For interviews, say so; speaker tracking is not built yet.
+- The center crop can cut off a second speaker. For interviews, say so; speaker tracking is not built yet.
 - Google expires refresh tokens for apps left in "Testing" after about 7 days, so the user must re-run
   `auth_youtube.py` weekly. Moving the app to "In production" stops that, but `youtube.upload` is a
   sensitive scope, so Google may ask for verification. Check the current rules before relying on it.

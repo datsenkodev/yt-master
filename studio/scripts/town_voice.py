@@ -214,10 +214,21 @@ def polish(x):
     return x
 
 
+def british_words(story):
+    """British spellings in what viewers hear or read (src/town/us-english.json): the channel is for a US audience."""
+    with open(os.path.join(STUDIO, "src", "town", "us-english.json"), encoding="utf-8") as fh:
+        us = json.load(fh)["words"]
+    texts = [story.get("title", "")] + [b.get(k, "") for b in story["beats"] for k in ("text", "say", "title")]
+    return sorted({w for t in texts for w in re.findall(r"[A-Za-z]+", t or "") if w.lower() in us})
+
+
 def main():
     sid = sys.argv[1]
     with open(os.path.join(STUDIO, "src", "town", "stories", f"{sid}.json"), encoding="utf-8") as fh:
         story = json.load(fh)
+    uk = british_words(story)
+    if uk:
+        sys.exit(f"{sid}: British English ({', '.join(uk)}). The channel is for a US audience; run: npm run story -- fix {sid}")
     voice = story.get("voice", "am_puck")
     speed = float(story.get("speed", 1.0))
     out_dir = os.path.join(STUDIO, "public", "town", sid)

@@ -175,5 +175,5 @@ export const Actor: React.FC<{ m: CastMember; pose: Pose }> = ({ m, pose }) => {
   );
 };
 
-/** Eye height in metres, used to aim the camera. */
+/** Eye height in meters, used to aim the camera. */
 export const eyeHeight = (m: CastMember) => (m.kind === "dog" ? 0.9 : 2.1) * (m.scale ?? 1);
