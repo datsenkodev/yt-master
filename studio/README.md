@@ -48,6 +48,62 @@ To preview and tweak in the browser: `npm run studio`.
 
 Templates live in `src/templates/index.tsx`. Add a new one there and register it in `TEMPLATES`.
 
+## "In this town" shorts (3D, built in code)
+
+Blocky 3D characters walk around a small town, a calm narrator tells the story, and the captions
+light up word by word. Everything is drawn in code with Three.js inside Remotion, so the same
+characters look the same in every shot and there is no AI video and no garbled text.
+Runs offline on your own PC. A graphics card helps but is not required.
+
+### Make the first video
+
+From `studio/`, after the Setup and Media tools steps above (you only need `kokoro-onnx` and
+`soundfile` in `.venv-media` for this, plus the two Kokoro model files in `models/`):
+
+```
+../.venv-media/bin/python scripts/town_voice.py town1
+npm run render -- town1
+```
+
+On Windows the Python path is `..\.venv-media\Scripts\python`. The video goes to `out/town1.mp4`.
+
+- `npm run render -- town1 --still=300` saves frame 300 as a PNG, to check a shot quickly.
+- `npm run render -- town1 --frames=0-150` renders only the first 5 seconds.
+- `npm run studio` opens the preview in the browser, where you can scrub through the story.
+- No graphics card (or a black video)? Set `REMOTION_GL=swangle` to draw on the CPU. It is slower.
+- `CONCURRENCY=4` sets how many frames render at once.
+
+### Write a new story
+
+Stories are JSON files in `src/town/stories/`. Every file there becomes a video with the same id.
+Each beat has the narration `text`, a `place`, a `camera` shot and the `actors` with their moves.
+The town, the characters, the moves and the camera shots are listed in `src/town/library.json`.
+
+```
+npm run story -- prompt "everyone has to whisper" town2     # prompt to paste into any chat AI
+npm run story -- gemini "everyone has to whisper" town2     # or let Gemini write it (needs GEMINI_API_KEY)
+npm run story -- check town2                                # check a story before rendering
+../.venv-media/bin/python scripts/town_voice.py town2
+npm run render -- town2
+```
+
+If you paste the prompt into a chat AI, save its JSON reply as `src/town/stories/town2.json` and run `check`.
+The checker catches unknown characters, places outside the map, and stories that run over a minute.
+
+### Where things live
+
+| File | What it holds |
+|---|---|
+| `src/town/library.json` | Cast (colours, hats, extras), places, moves, camera shots. Add a character here. |
+| `src/town/Character.tsx` | The blocky person and dog models. |
+| `src/town/Places.tsx` | Main Street and the town square. Add a new place here and to `PLACES`. |
+| `src/town/motion.ts` | Walk, walk backwards, run, cheer, wave, shrug, stare, turn, bump. |
+| `src/town/TownVideo.tsx` | Camera shots, lights, captions and the title. |
+| `scripts/town_voice.py` | Voice-over (Kokoro) and word timing. Captions use the story text, so they are always spelled right. |
+| `scripts/write_story.mjs` | Story prompt, Gemini writer and checker. |
+
+Characters and the town are original. Don't add other games' or shows' names, logos or characters.
+
 ## Rules for content
 
 - Label fiction as fiction. Use the `label` field.

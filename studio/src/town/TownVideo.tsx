@@ -1,0 +1,205 @@
+import React from "react";
+import { AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig, interpolate, spring } from "remotion";
+import { ThreeCanvas } from "@remotion/three";
+import { useThree } from "@react-three/fiber";
+import * as THREE from "three";
+import library from "./library.json";
+import type { Beat, CastMember, TownStory, TownTiming, Vec2 } from "./types";
+import { poseAt, positionAt } from "./motion";
+import { Actor, eyeHeight } from "./Character";
+import { PLACES } from "./Places";
+
+const CAST = library.cast as Record<string, CastMember>;
+const SKY = "#8fd0ff";
+const FONT = '"Arial Black", "Arial Bold", Arial, "DejaVu Sans", sans-serif';
+
+type ShotDef = { dist: number; h: number; look: number };
+const SHOTS: Record<string, ShotDef> = {
+  wide: { dist: 16, h: 6.5, look: 0.6 },
+  medium: { dist: 6.2, h: 2.6, look: 0.75 },
+  close: { dist: 3.4, h: 2.15, look: 0.95 },
+  track: { dist: 5.4, h: 2.4, look: 0.8 },
+  low: { dist: 4.2, h: 0.35, look: 0.85 },
+  overhead: { dist: 6, h: 15, look: 0 },
+};
+
+/** Camera position and aim for a beat at progress p. */
+function cameraFor(beat: Beat, p: number) {
+  const cam = beat.camera;
+  let target: Vec2 = [0, 0];
+  let height = 2.1;
+  if (Array.isArray(cam.on)) target = cam.on;
+  else {
+    const cue = beat.actors.find((a) => a.who === cam.on) ?? beat.actors[0];
+    if (cue) {
+      // Wide shots frame the group; other shots follow one actor.
+      if (!cam.on && cam.shot === "wide") {
+        const ps = beat.actors.map((a) => positionAt(a, 0.5));
+        target = [ps.reduce((s, q) => s + q[0], 0) / ps.length, ps.reduce((s, q) => s + q[1], 0) / ps.length];
+      } else target = positionAt(cue, p);
+      height = eyeHeight(CAST[cue.who]);
+    }
+  }
+  let def = SHOTS[cam.shot] ?? SHOTS.medium;
+  if (cam.shot === "push") {
+    const k = p * p * (3 - 2 * p);
+    def = {
+      dist: SHOTS.medium.dist + (SHOTS.close.dist - SHOTS.medium.dist) * k,
+      h: SHOTS.medium.h + (SHOTS.close.h - SHOTS.medium.h) * k,
+      look: SHOTS.medium.look + (SHOTS.close.look - SHOTS.medium.look) * k,
+    };
+  }
+  const scale = cam.shot === "wide" || cam.shot === "overhead" ? 1 : Math.max(0.75, height / 2.1);
+  const dist = def.dist * scale * (1 - 0.06 * p); // slow drift in keeps every shot alive
+  const side = ((cam.side ?? 0) * Math.PI) / 180;
+  const pos = new THREE.Vector3(target[0] + Math.sin(side) * dist, Math.max(0.25, def.h * scale), target[1] + Math.cos(side) * dist);
+  const look = new THREE.Vector3(target[0], height * def.look, target[1]);
+  return { pos, look };
+}
+
+const Shot: React.FC<{ beat: Beat; p: number; dur: number }> = ({ beat, p, dur }) => {
+  const camera = useThree((s) => s.camera);
+  const { pos, look } = cameraFor(beat, p);
+  camera.position.copy(pos);
+  camera.lookAt(look);
+  camera.updateMatrixWorld();
+  const Place = PLACES[beat.place] ?? PLACES.street;
+  return (
+    <>
+      <color attach="background" args={[SKY]} />
+      <fog attach="fog" args={[SKY, 45, 140]} />
+      <hemisphereLight args={["#dff1ff", "#7aa05a", 1.1]} />
+      <ambientLight intensity={0.35} />
+      <directionalLight
+        position={[pos.x + 14, 24, pos.z + 10]}
+        intensity={2.2}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-22}
+        shadow-camera-right={22}
+        shadow-camera-top={22}
+        shadow-camera-bottom={-22}
+        shadow-camera-near={1}
+        shadow-camera-far={80}
+        shadow-bias={-0.0005}
+        target-position={[look.x, 0, look.z]}
+      />
+      <Place />
+      {beat.actors.map((cue, i) => {
+        const m = CAST[cue.who];
+        if (!m) return null;
+        return <Actor key={`${cue.who}-${i}`} m={m} pose={poseAt(cue, p, dur, i + 1, beat.actors)} />;
+      })}
+    </>
+  );
+};
+
+// The directional light's target must be in the scene for target-position to take effect.
+const LightTargetFix: React.FC = () => {
+  const scene = useThree((s) => s.scene);
+  scene.traverse((o) => {
+    if ((o as THREE.DirectionalLight).isDirectionalLight) {
+      const l = o as THREE.DirectionalLight;
+      if (!l.target.parent) scene.add(l.target);
+      l.target.updateMatrixWorld();
+    }
+  });
+  return null;
+};
+
+/** Word-by-word captions: one short phrase at a time, the spoken word highlighted. */
+const Captions: React.FC<{ timing: TownTiming; t: number }> = ({ timing, t }) => {
+  const { fps } = useVideoConfig();
+  const frame = useCurrentFrame();
+  const words = timing.words;
+  let k = words.findIndex((w) => t >= w.start && t < w.end);
+  if (k < 0) {
+    // Between words: keep the last spoken phrase up until the next phrase starts, if close.
+    const prev = [...words].reverse().find((w) => w.end <= t);
+    if (!prev || t - prev.end > 0.6) return null;
+    k = words.indexOf(prev);
+  }
+  const chunk = words[k].chunk;
+  const line = words.filter((w) => w.chunk === chunk);
+  const pop = spring({ frame: frame - Math.round(words[k].start * fps), fps, config: { damping: 12, stiffness: 220 }, durationInFrames: 8 });
+  return (
+    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", top: 560 }}>
+      <div style={{ maxWidth: 960, display: "flex", flexWrap: "wrap", justifyContent: "center", columnGap: 46, rowGap: 0, lineHeight: 1.15 }}>
+        {line.map((w) => {
+          const active = w === words[k];
+          return (
+            <span
+              key={`${w.start}-${w.word}`}
+              style={{
+                display: "inline-block",
+                fontFamily: FONT,
+                fontWeight: 900,
+                fontSize: 96,
+                letterSpacing: 1,
+                color: active ? "#ffe14d" : "#ffffff",
+                transform: `scale(${active ? 1 + 0.08 * pop : 1})`,
+                WebkitTextStroke: "4px #000",
+                textShadow: "0 0 3px #000, 5px 5px 0 #000, -3px 3px 0 #000, 3px -3px 0 #000, -3px -3px 0 #000, 0 6px 14px rgba(0,0,0,0.55)",
+              }}
+            >
+              {w.word.replace(/[,.;:]+$/, "")}
+            </span>
+          );
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const Title: React.FC<{ text: string; local: number }> = ({ text, local }) => {
+  const o = interpolate(local, [0, 0.25], [0, 1], { extrapolateRight: "clamp" });
+  return (
+    <AbsoluteFill style={{ alignItems: "center", paddingTop: 210 }}>
+      <div
+        style={{
+          opacity: o,
+          transform: `translateY(${(1 - o) * -30}px)`,
+          fontFamily: FONT,
+          fontWeight: 900,
+          fontSize: 120,
+          color: "#fff",
+          letterSpacing: 4,
+          WebkitTextStroke: "5px #000",
+          textShadow: "6px 6px 0 #000, 0 8px 18px rgba(0,0,0,0.5)",
+        }}
+      >
+        {text}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export type TownVideoProps = { story: TownStory; timing: TownTiming };
+
+export const TownVideo: React.FC<TownVideoProps> = ({ story, timing }) => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const t = frame / fps;
+  let i = timing.beats.findIndex((b) => t >= b.start && t < b.end);
+  if (i < 0) i = Math.max(0, timing.beats.length - 1);
+  const span = timing.beats[i] ?? { start: 0, end: 1 };
+  const beat = story.beats[Math.min(i, story.beats.length - 1)];
+  const dur = Math.max(0.1, span.end - span.start);
+  const p = Math.min(1, Math.max(0, (t - span.start) / dur));
+  return (
+    <AbsoluteFill style={{ background: SKY }}>
+      <ThreeCanvas width={width} height={height} shadows camera={{ fov: 50, near: 0.1, far: 400 }} gl={{ antialias: true }}>
+        <Shot beat={beat} p={p} dur={dur} />
+        <LightTargetFix />
+      </ThreeCanvas>
+      {beat.title && <Title text={beat.title} local={t - span.start} />}
+      <Captions timing={timing} t={t} />
+      {story.label && (
+        <div style={{ position: "absolute", top: 70, left: 70, fontFamily: FONT, fontSize: 30, color: "#fff", opacity: 0.6, letterSpacing: 3 }}>
+          {story.label}
+        </div>
+      )}
+      <Audio src={staticFile(`town/${story.id}/voice.wav`)} />
+    </AbsoluteFill>
+  );
+};

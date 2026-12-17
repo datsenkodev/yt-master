@@ -1,0 +1,155 @@
+{
+  "id": "town1",
+  "title": "In this town, everyone walks backwards",
+  "label": "FICTION",
+  "voice": "am_michael",
+  "speed": 0.92,
+  "beats": [
+    {
+      "text": "In this town, everyone walks backwards.",
+      "title": "IN THIS TOWN",
+      "place": "street",
+      "camera": { "shot": "wide", "on": [0.5, -4], "side": 8 },
+      "actors": [
+        { "who": "lady", "at": [-1.4, 0], "to": [-1.4, -6], "move": "walkBack" },
+        { "who": "kid", "at": [1.6, -1.5], "to": [1.6, -7], "move": "walkBack", "delay": 0.1 },
+        { "who": "grandpa", "at": [4.2, -3], "to": [4.2, -7.5], "move": "walkBack" },
+        { "who": "mailman", "at": [-4.1, -6], "to": [-4.1, -11], "move": "walkBack", "delay": 0.05 }
+      ]
+    },
+    {
+      "text": "The mailman walks backwards.",
+      "place": "street",
+      "camera": { "shot": "medium", "on": "mailman", "side": 22 },
+      "actors": [
+        { "who": "mailman", "at": [3.9, 1], "to": [3.9, -2.5], "move": "walkBack" },
+        { "who": "lady", "at": [-1.5, -8], "to": [-1.5, -12], "move": "walkBack" }
+      ]
+    },
+    {
+      "text": "The baker walks backwards.",
+      "place": "plaza",
+      "camera": { "shot": "medium", "on": "baker", "side": -18 },
+      "actors": [
+        { "who": "baker", "at": [2.6, 3], "to": [2.6, -0.5], "move": "walkBack" },
+        { "who": "grandpa", "at": [-4, 0], "to": [-4, -3], "move": "walkBack" }
+      ]
+    },
+    {
+      "text": "Even the dog walks backwards.",
+      "place": "street",
+      "camera": { "shot": "low", "on": "dog", "side": -15 },
+      "actors": [
+        { "who": "dog", "at": [0.6, 1.5], "to": [0.6, -1.2], "move": "walkBack" }
+      ]
+    },
+    {
+      "text": "But me? I walk forwards.",
+      "place": "street",
+      "camera": { "shot": "track", "on": "hero", "side": 10 },
+      "actors": [
+        { "who": "hero", "at": [0, -4], "to": [0, -0.5], "move": "walk" },
+        { "who": "kid", "at": [3.8, -8], "to": [3.8, -11], "move": "walkBack" }
+      ]
+    },
+    {
+      "text": "Nobody knows why. It's just how it's always been.",
+      "place": "plaza",
+      "camera": { "shot": "wide", "on": [0, -3], "side": -12 },
+      "actors": [
+        { "who": "grandpa", "at": [0.2, 0.5], "to": [0.2, -3.7], "move": "bump" },
+        { "who": "lady", "at": [-4.5, 3], "to": [-4.5, -2], "move": "walkBack" },
+        { "who": "baker", "at": [4.5, 2], "to": [4.5, -3], "move": "walkBack", "delay": 0.15 },
+        { "who": "dog", "at": [2.5, 4], "to": [2.5, 1], "move": "walkBack" }
+      ]
+    },
+    {
+      "text": "One morning, I walked forwards, right down Main Street.",
+      "place": "street",
+      "camera": { "shot": "track", "on": "hero", "side": -12 },
+      "actors": [
+        { "who": "hero", "at": [0, -14], "to": [0, -7], "move": "walk" },
+        { "who": "lady", "at": [-4, -12], "to": [-4, -16], "move": "walkBack" },
+        { "who": "mailman", "at": [4, -10], "to": [4, -13], "move": "walkBack" }
+      ]
+    },
+    {
+      "text": "Everyone stopped. The whole town stared at me.",
+      "place": "street",
+      "camera": { "shot": "wide", "on": [0, -6.5], "side": 0 },
+      "actors": [
+        { "who": "hero", "at": [0, -6], "move": "idle", "face": 0 },
+        { "who": "lady", "at": [-3.6, -4.5], "move": "stare", "face": 90, "look": "hero" },
+        { "who": "kid", "at": [-4.2, -7], "move": "stare", "face": 90, "look": "hero" },
+        { "who": "mailman", "at": [3.8, -4], "move": "stare", "face": -90, "look": "hero" },
+        { "who": "baker", "at": [4.2, -7.5], "move": "stare", "face": -90, "look": "hero" },
+        { "who": "grandpa", "at": [-1.5, -10], "move": "stare", "face": 0, "look": "hero" },
+        { "who": "dog", "at": [1.8, -9], "move": "stare", "face": 0, "look": "hero" }
+      ]
+    },
+    {
+      "text": "Then the mayor stepped out of the crowd.",
+      "place": "street",
+      "camera": { "shot": "medium", "on": "mayor", "side": 0 },
+      "actors": [
+        { "who": "mayor", "at": [3.6, -10], "to": [1.3, -7.6], "move": "walkBack" },
+        { "who": "hero", "at": [0, -6], "move": "stare", "face": 0, "look": "mayor" },
+        { "who": "baker", "at": [4.2, -7.5], "move": "stare", "face": -90, "look": "mayor" }
+      ]
+    },
+    {
+      "text": "He turned around, and took one step forwards.",
+      "place": "street",
+      "camera": { "shot": "push", "on": "mayor", "side": 25 },
+      "actors": [
+        { "who": "mayor", "at": [1.3, -7.6], "to": [1.1, -6.8], "move": "turnWalk", "face": 180 },
+        { "who": "hero", "at": [0, -5.4], "move": "stare", "face": 180, "look": "mayor" }
+      ]
+    },
+    {
+      "text": "Then the baker did it too. And the mailman.",
+      "place": "street",
+      "camera": { "shot": "medium", "on": "baker", "side": -20 },
+      "actors": [
+        { "who": "baker", "at": [3.6, -9], "to": [2.8, -6], "move": "turnWalk", "face": 180 },
+        { "who": "mailman", "at": [-3.6, -11], "to": [-2.8, -7.5], "move": "turnWalk", "face": 180, "delay": 0.45 }
+      ]
+    },
+    {
+      "text": "Turns out, nobody wanted to be the first one.",
+      "place": "street",
+      "camera": { "shot": "wide", "on": [0, -6], "side": -6 },
+      "actors": [
+        { "who": "hero", "at": [0, -5], "move": "cheer", "face": 0 },
+        { "who": "mayor", "at": [1.4, -6.5], "move": "cheer", "face": -20 },
+        { "who": "baker", "at": [2.8, -5.5], "move": "cheer", "face": -30 },
+        { "who": "mailman", "at": [-2.6, -6], "move": "cheer", "face": 25 },
+        { "who": "lady", "at": [-1.4, -7.8], "move": "cheer", "face": 10 },
+        { "who": "kid", "at": [0.8, -8.6], "move": "cheer", "face": 0 },
+        { "who": "grandpa", "at": [3.6, -8.4], "move": "wave", "face": -20 }
+      ]
+    },
+    {
+      "text": "Now in this town, everyone walks forwards.",
+      "place": "street",
+      "camera": { "shot": "wide", "on": [0, -3], "side": 6 },
+      "actors": [
+        { "who": "hero", "at": [0, -6], "to": [0, -1], "move": "walk" },
+        { "who": "mayor", "at": [1.8, -8], "to": [1.8, -3], "move": "walk" },
+        { "who": "baker", "at": [-1.8, -7.5], "to": [-1.8, -2.5], "move": "walk" },
+        { "who": "lady", "at": [3.8, -9], "to": [3.8, -4], "move": "walk" },
+        { "who": "kid", "at": [-3.8, -9.5], "to": [-3.8, -4.5], "move": "run" },
+        { "who": "mailman", "at": [0.9, -11], "to": [0.9, -6], "move": "walk" }
+      ]
+    },
+    {
+      "text": "Except the dog.",
+      "place": "street",
+      "camera": { "shot": "low", "on": "dog", "side": 12 },
+      "actors": [
+        { "who": "dog", "at": [0.4, 0.8], "to": [0.4, -1.2], "move": "walkBack" },
+        { "who": "grandpa", "at": [-2.5, -6], "to": [-2.5, -2], "move": "walk" }
+      ]
+    }
+  ]
+}

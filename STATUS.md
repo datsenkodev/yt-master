@@ -11,6 +11,7 @@ One YouTube link in → 9:16 clip candidates with titles/descriptions/tags → u
 | Ingest (yt-dlp / local file) | Works for local files. YouTube URLs blocked by the environment proxy (403). |
 | Clip finding (ClipsAI) | **Blocked.** Transcription fails: whisperx VAD / pyannote 3.1.1 mismatch (`parameter 'onset' does not exist`). |
 | Cut to 9:16 (ffmpeg) | Works. Verified 1080x1920 output. |
+| "In this town" 3D shorts (`studio/src/town`) | Phase 1 works (2026-12-17): blocky 3D characters, Main Street and town square, 11 moves, 7 camera shots, Kokoro voice, word-by-word captions. First story `town1` rendered (46 s). Story writer: prompt + checker tested; Gemini mode not tested (no key). |
 | Scheduler (`scripts/schedule.py`) | Dry run tested locally. Live send not tested (Postiz API not yet reachable). |
 | Postiz on Railway | Deployed. Public API still returns 502 while Postiz redeploys after the Redis change. |
 
