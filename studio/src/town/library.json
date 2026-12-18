@@ -1,0 +1,38 @@
+{
+  "places": {
+    "street": { "about": "Main Street: a long road running away from the camera (along z), sidewalks at x = +-3..5.5, houses at x = +-10. Fountain-free, open road.", "bounds": { "x": [-5.5, 5.5], "z": [-40, 8] } },
+    "plaza": { "about": "Town square: fountain at (0, -6) with radius 2.2 (do not place actors inside it), bakery at the back (z = -16), town hall on the left.", "bounds": { "x": [-9, 9], "z": [-12, 8] } }
+  },
+  "moves": {
+    "idle": "stand still, breathing",
+    "walk": "walk forward from `at` to `to`",
+    "walkBack": "walk backward from `at` to `to` (body faces away from the direction of travel)",
+    "run": "run forward from `at` to `to`",
+    "cheer": "jump with both arms up",
+    "wave": "wave one arm",
+    "shrug": "shrug, arms out",
+    "stare": "freeze with an open mouth; use `look` to stare at another actor",
+    "turn": "turn on the spot from `face` to `faceTo`",
+    "turnWalk": "turn from `face` to face the direction of travel, then walk forward to `to`",
+    "bump": "walk backward to `to`, bump into something and fall over"
+  },
+  "shots": {
+    "wide": "the whole scene",
+    "medium": "one actor from the knees up, with some background",
+    "close": "head and shoulders",
+    "push": "slow push-in from medium to close",
+    "track": "camera moves with the actor, a little in front of them",
+    "low": "low angle looking up (heroic or funny)",
+    "overhead": "high angle looking down"
+  },
+  "cast": {
+    "hero":     { "kind": "person", "about": "the narrator, a young man", "skin": "#f1c79b", "shirt": "#24a69a", "pants": "#2d3a66", "hair": "#5a3a22", "hairStyle": "short" },
+    "mailman":  { "kind": "person", "about": "the mail carrier", "skin": "#c98e62", "shirt": "#3b6fd4", "pants": "#26324f", "hair": "#2a1d14", "hat": "cap", "hatColor": "#2b55b0", "extra": "bag" },
+    "baker":    { "kind": "person", "about": "the baker", "skin": "#f3d2b3", "shirt": "#f4f1ea", "pants": "#6d6a66", "hair": "#c9a46a", "hat": "chef", "extra": "apron" },
+    "mayor":    { "kind": "person", "about": "the mayor, top hat and red sash", "skin": "#e9b892", "shirt": "#2b2d42", "pants": "#22232f", "hair": "#d8d8d8", "hat": "tophat", "hatColor": "#16161c", "extra": "sash", "mustache": true },
+    "lady":     { "kind": "person", "about": "a neighbor", "skin": "#8d5a3b", "shirt": "#e2588a", "pants": "#3e2f5b", "hair": "#1d1310", "hairStyle": "long" },
+    "grandpa":  { "kind": "person", "about": "an old neighbor", "skin": "#f0c6a0", "shirt": "#f2c443", "pants": "#4f7a3a", "hair": "#bcbcbc", "hairStyle": "bald", "mustache": true },
+    "kid":      { "kind": "person", "about": "a small kid", "skin": "#f6cfa8", "shirt": "#e2463b", "pants": "#3a5fa0", "hair": "#e0a53a", "hairStyle": "short", "scale": 0.72 },
+    "dog":      { "kind": "dog", "about": "the town dog", "fur": "#b8743d", "ears": "#6b3d1d" }
+  }
+}

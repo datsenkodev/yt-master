@@ -48,6 +48,90 @@ To preview and tweak in the browser: `npm run studio`.
 
 Templates live in `src/templates/index.tsx`. Add a new one there and register it in `TEMPLATES`.
 
+## "In this town" shorts (3D, built in code)
+
+Blocky 3D characters walk around a small town, a calm narrator tells the story, and the captions
+light up word by word. Everything is drawn in code with Three.js inside Remotion, so the same
+characters look the same in every shot and there is no AI video and no garbled text.
+Runs offline on your own PC. A graphics card helps but is not required.
+
+### Make the first video
+
+From `studio/`, after the Setup and Media tools steps above (you only need `kokoro-onnx` and
+`soundfile` in `.venv-media` for this, plus the two Kokoro model files in `models/`):
+
+```
+../.venv-media/bin/python scripts/town_voice.py town1
+npm run render -- town1
+```
+
+On Windows the Python path is `..\.venv-media\Scripts\python`. The video goes to `out/town1.mp4`.
+
+- `npm run render -- town1 --still=300` saves frame 300 as a PNG, to check a shot quickly.
+- `npm run render -- town1 --frames=0-150` renders only the first 5 seconds.
+- `npm run studio` opens the preview in the browser, where you can scrub through the story.
+- No graphics card (or a black video)? Set `REMOTION_GL=swangle` to draw on the CPU. It is slower.
+- `CONCURRENCY=4` sets how many frames render at once.
+- After every full render, `scripts/check_flicker.py` scans the video for anything that flashes for
+  a frame or two (z-fighting, shadow shimmer, a limb snapping). If it finds some, the render fails
+  and pictures of the worst frames, with the flashing spots in magenta, go to `out/flicker/`.
+  It uses the Python in `.venv-media` (or `PYTHON=...`); `--no-check` skips it.
+- Both the voice step and every render also run `scripts/check_audio.py`, which fails on clipping,
+  clicks at cuts, dropouts and breaths or gasps between phrases. Kokoro often ends a line with a short
+  inhale or a breathy "huh"; the voice step keeps only the words of each line (found by their vowels,
+  with the consonants that belong to them) and cuts the rest, using the same rule as the check. The voice never says a very short piece (like "Except...") on its own,
+  because Kokoro garbles it ("Except-uh"); it says it together with the next piece and puts the pause
+  in afterwards. A beat with only a word or two fails the voice step: give it a few more words.
+
+### Write a new story
+
+Stories are JSON files in `src/town/stories/`. Every file there becomes a video with the same id.
+Each beat has the narration `text`, a `place`, a `camera` shot and the `actors` with their moves.
+The town, the characters, the moves and the camera shots are listed in `src/town/library.json`.
+
+```
+npm run story -- prompt "everyone has to whisper" town2     # prompt to paste into any chat AI
+npm run story -- gemini "everyone has to whisper" town2     # or let Gemini write it (needs GEMINI_API_KEY)
+npm run story -- fix town2                                  # British spellings -> American English
+npm run story -- check town2                                # check a story before rendering
+../.venv-media/bin/python scripts/town_voice.py town2
+npm run render -- town2
+```
+
+If you paste the prompt into a chat AI, save its JSON reply as `src/town/stories/town2.json` and run `check`.
+Stories are for a US audience, in American English. The checker and the voice step refuse British
+spellings and words ("forwards", "colour", "mum"); the list is `src/town/us-english.json`.
+The checker also catches unknown characters, places outside the map, people moving faster than a
+natural walk or run (which makes legs flicker), and stories that run over a minute.
+
+### Direct the voice
+
+The voice is Kokoro (free, Apache 2.0, runs on CPU). Each sentence is read with the style Kokoro
+uses for long passages, which has more rise and fall than its default for short lines. In a story:
+
+- `"voice": "am_puck"` picks the voice. Blend two with `"am_puck:0.7,am_fenrir:0.3"`.
+  Lively male voices: `am_puck`, `am_fenrir`. Calmer: `am_michael`, `bm_lewis`. Female: `af_heart`.
+- `"speed": 1.18` sets the overall pace.
+- Per beat, `"say"` is the same words as `text` with different punctuation, to direct the read.
+  `"Except... the dog."` adds a comic pause; captions still show `text`.
+- Per beat, `"speed"` (0.75 to 1.25) and `"pause"` (seconds of silence before the beat).
+
+### Where things live
+
+| File | What it holds |
+|---|---|
+| `src/town/library.json` | Cast (colors, hats, extras), places, moves, camera shots. Add a character here. |
+| `src/town/Character.tsx` | The blocky person and dog models. |
+| `src/town/Places.tsx` | Main Street and the town square. Add a new place here and to `PLACES`. |
+| `src/town/motion.ts` | Walk, walk backwards, run, cheer, wave, shrug, stare, turn, bump. |
+| `src/town/TownVideo.tsx` | Camera shots, lights, captions and the title. |
+| `scripts/town_voice.py` | Voice-over (Kokoro) and word timing. Captions use the story text, so they are always spelled right. |
+| `scripts/write_story.mjs` | Story prompt, Gemini writer and checker. |
+| `scripts/check_flicker.py` | Flicker check that runs after every render. |
+| `scripts/check_audio.py` | Sound check (clipping, clicks, dropouts, breaths or gasps between phrases) after every voice-over and render. |
+
+Characters and the town are original. Don't add other games' or shows' names, logos or characters.
+
 ## Rules for content
 
 - Label fiction as fiction. Use the `label` field.
