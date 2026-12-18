@@ -77,7 +77,7 @@ def frame_levels(x):
     return db, zcr
 
 
-def words_and_breaths(x):
+def words_and_breaths(x, release=RELEASE, shortest=3):
     """Spans (start, end) in samples of the words in x, and of the breaths and gasps between and around them."""
     db, zcr = frame_levels(x)
     if not (db > -80).any():
@@ -99,14 +99,14 @@ def words_and_breaths(x):
     for s, e in phrases:
         s0, e0 = s, e
         for a, b in blobs:  # a consonant after the phrase
-            if a >= e0 and a - e <= NEAR and a < e0 + 2 * RELEASE:
-                e = min(b, max(e, a + RELEASE))
+            if a >= e0 and a - e <= NEAR and a < e0 + 2 * release:
+                e = min(b, max(e, a + release))
         for a, b in reversed(blobs):  # a consonant leading into it
             if b <= s0 and s - b <= NEAR and b > s0 - 2 * ONSET:
                 s = max(a, min(s, b - ONSET))
         keep[s:e] = True
         words.append((s * HOP, e * HOP))
-    breaths = [(a * HOP, b * HOP) for a, b in runs(sound & ~keep) if b - a >= 3]
+    breaths = [(a * HOP, b * HOP) for a, b in runs(sound & ~keep) if b - a >= shortest]
     return words, breaths
 
 
@@ -151,7 +151,9 @@ def problems(x):
     if gaps:
         found.append(("dropout inside speech", gaps[:8]))
 
-    _, breaths = words_and_breaths(x)
+    # A little more room than the voice step cuts to: the room, the compression and the video's audio
+    # codec smear the end of a word (the long t of "Street") a few milliseconds further.
+    _, breaths = words_and_breaths(x, release=RELEASE + 4, shortest=4)
     if breaths:
         found.append(("breath or gasp between phrases", [t(a) for a, _ in breaths][:8] + (["..."] if len(breaths) > 8 else [])))
 

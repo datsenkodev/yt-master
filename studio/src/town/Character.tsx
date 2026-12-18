@@ -81,8 +81,10 @@ const Person: React.FC<{ m: CastMember; pose: Pose }> = ({ m, pose }) => {
         {m.mustache && <Block p={[0, 0.24, 0.3]} s={[0.3, 0.06, 0.03]} c={hair} shadow={false} />}
         {m.hairStyle !== "bald" && !m.hat && (
           <group>
-            <Block p={[0, 0.63, -0.02]} s={[0.64, 0.12, 0.64]} c={hair} />
-            <Block p={[0, 0.42, -0.3]} s={[0.64, m.hairStyle === "long" ? 0.72 : 0.38, 0.08]} c={hair} />
+            {/* Hair faces stay at least 2 cm from the head's faces and from each other: closer than that,
+                the front edge of the hair flashed against the forehead in the flicker check. */}
+            <Block p={[0, 0.63, -0.02]} s={[0.66, 0.12, 0.7]} c={hair} />
+            <Block p={[0, 0.42, -0.3]} s={[0.62, m.hairStyle === "long" ? 0.72 : 0.38, 0.08]} c={hair} />
             {m.hairStyle === "long" && <Block p={[-0.31, 0.3, -0.05]} s={[0.06, 0.6, 0.5]} c={hair} />}
             {m.hairStyle === "long" && <Block p={[0.31, 0.3, -0.05]} s={[0.06, 0.6, 0.5]} c={hair} />}
           </group>
