@@ -24,7 +24,9 @@ Story options that shape the read (all optional):
   per beat "pause": extra silence in seconds before this beat
 Afterwards the voice gets a light polish (cleaner lows, a little presence, gentle compression and a
 small room), which takes the dry, boxed-in edge off synthetic speech.
-Then scripts/check_audio.py listens for clipping, clicks and dropouts, and the step fails if it hears any.
+Every piece is cut to its words only: the voice tends to add a short inhale or a breathy "huh" after
+a line, and those are cut out (see words_only).
+Then scripts/check_audio.py listens for clipping, clicks, dropouts and breaths, and the step fails if it hears any.
 """
 import json, os, re, subprocess, sys
 import numpy as np
@@ -32,16 +34,18 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import check_audio  # noqa: E402  (same folder; shares the rule for what is a word and what is a breath)
 STUDIO = os.path.dirname(HERE)
 REPO = os.path.dirname(STUDIO)
 MODELS = os.path.join(REPO, "models")
 SR = 24000
 FPS = 30
 LEAD_IN = 0.25  # silence before the first word
-BEAT_GAP = 0.45  # silence between beats (the cut happens here)
+BEAT_GAP = 0.75  # silence between beats (the cut happens here)
 TAIL = 1.0  # hold the last shot after the last word
 MAX_WORDS = 3  # words per caption line
-SENTENCE_PAUSE = 0.3  # between sentences inside a beat
+SENTENCE_PAUSE = 0.4  # between sentences inside a beat
 DOTS_PAUSE = 0.55  # after "..." (comic timing)
 STYLE_ROW = 200  # Kokoro style for a ~200-token passage: more expressive than a short line's style
 # Kokoro says a very short piece badly on its own: alone, "Except..." came out as "Except-uh" and
@@ -49,7 +53,7 @@ STYLE_ROW = 200  # Kokoro style for a ~200-token passage: more expressive than a
 # spoken together with the piece next to it, and the pause between them is put in afterwards (see
 # groups_of). A beat too short to join anything fails the voice step.
 MIN_PHONEMES = 10
-FADE_IN, FADE_OUT = 0.008, 0.02  # every piece fades in and out, so no cut can click
+FADE_IN, FADE_OUT = 0.008, 0.03  # every piece fades in and out, so no cut can click
 
 
 def chunks(words):
@@ -113,10 +117,32 @@ def envelope(x, hop):
 
 
 def trim(x, thr=0.012):
+    """Rough cut to the loud part, used before a group is split at its pauses."""
     loud = np.where(np.abs(x) > thr)[0]
     if len(loud) == 0:
         return x
     return x[max(0, loud[0] - int(0.02 * SR)): loud[-1] + int(0.06 * SR)]
+
+
+def words_only(x):
+    """Keep the words and nothing else. The voice often ends a line with a short inhale or a breathy
+    "huh" (and sometimes breathes before one), which the polish makes easy to hear as a gasp after
+    every phrase. check_audio.words_and_breaths finds the words by their vowels, with the consonants
+    that belong to them; this cuts to them and silences any breath between them, with short fades."""
+    words, breaths = check_audio.words_and_breaths(x)
+    if not words:
+        return x
+    x = x.copy()
+    ramp = int(0.01 * SR)
+    for a, b in breaths:
+        if words[0][0] < a and b < words[-1][1]:
+            g = np.zeros(b - a, dtype=np.float32)
+            r = min(ramp, (b - a) // 2)
+            if r:
+                g[:r] = np.linspace(1, 0, r)
+                g[-r:] = np.linspace(0, 1, r)
+            x[a:b] *= g
+    return x[max(0, words[0][0] - int(0.02 * SR)): words[-1][1] + int(0.03 * SR)]
 
 
 def fade(x, a=FADE_IN, b=FADE_OUT):
@@ -338,7 +364,7 @@ def main():
                 problems.append(f'beat {bi + 1}: "{text}" is too short for the voice to say cleanly ({n} sounds, '
                                 f'at least {MIN_PHONEMES}). Give the line a few more words.')
             for seg, piece in zip(group, split_group(audio, group)):
-                spoken.append((seg, fade(trim(piece))))
+                spoken.append((seg, fade(words_only(piece))))
         k = 0
         parts = []
         for seg, audio in spoken:

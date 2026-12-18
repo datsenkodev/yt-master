@@ -77,7 +77,9 @@ On Windows the Python path is `..\.venv-media\Scripts\python`. The video goes to
   and pictures of the worst frames, with the flashing spots in magenta, go to `out/flicker/`.
   It uses the Python in `.venv-media` (or `PYTHON=...`); `--no-check` skips it.
 - Both the voice step and every render also run `scripts/check_audio.py`, which fails on clipping,
-  clicks at cuts and dropouts. The voice never says a very short piece (like "Except...") on its own,
+  clicks at cuts, dropouts and breaths or gasps between phrases. Kokoro often ends a line with a short
+  inhale or a breathy "huh"; the voice step keeps only the words of each line (found by their vowels,
+  with the consonants that belong to them) and cuts the rest, using the same rule as the check. The voice never says a very short piece (like "Except...") on its own,
   because Kokoro garbles it ("Except-uh"); it says it together with the next piece and puts the pause
   in afterwards. A beat with only a word or two fails the voice step: give it a few more words.
 
@@ -126,7 +128,7 @@ uses for long passages, which has more rise and fall than its default for short 
 | `scripts/town_voice.py` | Voice-over (Kokoro) and word timing. Captions use the story text, so they are always spelled right. |
 | `scripts/write_story.mjs` | Story prompt, Gemini writer and checker. |
 | `scripts/check_flicker.py` | Flicker check that runs after every render. |
-| `scripts/check_audio.py` | Sound check (clipping, clicks, dropouts) after every voice-over and render. |
+| `scripts/check_audio.py` | Sound check (clipping, clicks, dropouts, breaths or gasps between phrases) after every voice-over and render. |
 
 Characters and the town are original. Don't add other games' or shows' names, logos or characters.
 

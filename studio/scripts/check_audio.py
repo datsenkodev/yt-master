@@ -7,13 +7,19 @@
 Exits 1 and says where (in seconds) when it finds any of these:
   - clipping: samples at full scale, which crackle;
   - hard starts or stops: sound jumping in or out of silence with no fade, which clicks;
-  - dropouts: a few milliseconds of dead silence in the middle of speech.
+  - dropouts: a few milliseconds of dead silence in the middle of speech;
+  - breaths and gasps: sound in the pauses that is not part of a word. The synthetic voice often
+    ends a line with a short inhale or a breathy "huh", and the compression and room in the polish
+    make it easy to hear. Words are found by their vowels (loud, voiced sound); a consonant right
+    after a word (the t of "stopped") or right before one (the s of "Street") belongs to the word;
+    anything else louder than SOUND dB below the voice is a breath. town_voice.py cuts these out
+    with the same rule (see words_and_breaths), so the check and the fix can't disagree.
 town_voice.py runs it on every voice track it writes, and render.mjs on every video it renders.
 
 There is no general spike detector: the synthetic voice has sharp edges of its own that would trip it.
 Our own edits (cuts, joins, pauses) are where clicks come from, and those are the hard starts and stops.
-Speech that is said wrong (a stretched word, an extra "uh") can't be heard by this check; the voice
-step prevents that kind instead (see MIN_PHONEMES and MAX_MS_PER_PHONEME in town_voice.py).
+An extra "uh" glued to the end of a word can't be told apart from the word by this check; the voice
+step prevents that kind instead (see MIN_PHONEMES in town_voice.py).
 """
 import subprocess, sys
 import numpy as np
@@ -44,9 +50,69 @@ def runs(mask):
     return list(zip(np.where(d == 1)[0], np.where(d == -1)[0]))
 
 
+# Breaths: levels in dB below the voice's own level (the 95th percentile of 10 ms frames), times in 10 ms frames.
+HOP = int(0.01 * SR)
+SOUND = 34  # quieter than this is silence
+VOWEL = 10  # a vowel is at least this loud, and voiced
+VOICED_ZCR = 1500  # zero crossings per second; breath and hiss cross far more often
+NEAR = 8  # a consonant within 80 ms of a word belongs to it...
+RELEASE = 8  # ...for up to 80 ms after the word (the burst of a final t, d or k)
+ONSET = 15  # ...or up to 150 ms before it (an s, th or f leading in)
+PAUSE = 25  # words closer than 250 ms are one phrase; between phrases is a pause
+
+
+def highpass(x, f=100.0):
+    n = 1 << max(1, (len(x) - 1).bit_length())
+    spec = np.fft.rfft(x, n)
+    spec[np.fft.rfftfreq(n, 1 / SR) < f] = 0  # the voice drifts and hums below 100 Hz
+    return np.fft.irfft(spec, n)[:len(x)]
+
+
+def frame_levels(x):
+    y = highpass(np.asarray(x, dtype=np.float64))
+    n = len(y) // HOP
+    fr = y[: n * HOP].reshape(n, HOP)
+    db = 20 * np.log10(np.sqrt((fr ** 2).mean(axis=1)) + 1e-9)
+    zcr = (np.abs(np.diff(np.sign(fr), axis=1)) > 0).sum(axis=1) / HOP * SR / 2
+    return db, zcr
+
+
+def words_and_breaths(x):
+    """Spans (start, end) in samples of the words in x, and of the breaths and gasps between and around them."""
+    db, zcr = frame_levels(x)
+    if not (db > -80).any():
+        return [], []
+    ref = np.percentile(db[db > -80], 95)
+    sound = db > ref - SOUND
+    blobs = runs(sound)
+    vowels = [(a, b) for a, b in blobs if db[a:b].max() >= ref - VOWEL and np.median(zcr[a:b]) < VOICED_ZCR]
+    if not vowels:
+        return [(0, len(x))], []
+    phrases = [list(vowels[0])]
+    for a, b in vowels[1:]:
+        if a - phrases[-1][1] < PAUSE:
+            phrases[-1][1] = b
+        else:
+            phrases.append([a, b])
+    keep = np.zeros(len(db), dtype=bool)
+    words = []
+    for s, e in phrases:
+        s0, e0 = s, e
+        for a, b in blobs:  # a consonant after the phrase
+            if a >= e0 and a - e <= NEAR and a < e0 + 2 * RELEASE:
+                e = min(b, max(e, a + RELEASE))
+        for a, b in reversed(blobs):  # a consonant leading into it
+            if b <= s0 and s - b <= NEAR and b > s0 - 2 * ONSET:
+                s = max(a, min(s, b - ONSET))
+        keep[s:e] = True
+        words.append((s * HOP, e * HOP))
+    breaths = [(a * HOP, b * HOP) for a, b in runs(sound & ~keep) if b - a >= 3]
+    return words, breaths
+
+
 def problems(x):
     found = []
-    t = lambda i: round(i / SR, 2)
+    t = lambda i: round(float(i) / SR, 2)
 
     clipped = np.where(np.abs(x) >= 0.995)[0]
     if len(clipped):
@@ -84,6 +150,10 @@ def problems(x):
                 gaps.append(t(a))
     if gaps:
         found.append(("dropout inside speech", gaps[:8]))
+
+    _, breaths = words_and_breaths(x)
+    if breaths:
+        found.append(("breath or gasp between phrases", [t(a) for a, _ in breaths][:8] + (["..."] if len(breaths) > 8 else [])))
 
     return found
 

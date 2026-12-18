@@ -72,7 +72,7 @@ Run from `studio/`. `PY` is `../.venv-media/bin/python` (`..\.venv-media\Scripts
    Read each line yourself as a US viewer would: natural American English, correct grammar, a clear punchline.
 3. **Voice:** `"$PY" scripts/town_voice.py <id>` (it fails on a sound fault or a beat too short to say cleanly; then reword the line), then `npm run story -- check <id>` again (walking speeds use the real timing).
 4. **Render:** `npm run render -- <id>`. It fails if the flicker check finds a flash (look at `out/flicker/`,
-   fix the scene, render again) or the sound check finds clipping, clicks or dropouts. Open a frame from the middle of every beat before going on.
+   fix the scene, render again) or the sound check finds clipping, clicks, dropouts or breaths and gasps between phrases. Open a frame from the middle of every beat before going on.
 5. **Package:** a title under 70 characters that states the strange rule, a short description, and 3 to 5
    hashtags including `#Shorts`. The video is labeled fiction on screen; keep it that way.
 6. **Upload** only after the user says yes to the exact title, description, visibility and channel.
