@@ -153,8 +153,10 @@ export function poseAt(cue: ActorCue, p: number, dur: number, seed: number, othe
       break;
     }
     case "cheer": {
-      const hop = Math.max(0, Math.sin(t * Math.PI * 2 * 1.4 + seed));
-      pose.y = hop * 0.45;
+      // A smooth bounce (no sharp turn at the bottom): an |sin| hop reversed in one frame, and in a
+      // medium or close shot the face jumped so far between frames that the eyes and mouth flashed.
+      const hop = Math.sin(t * Math.PI * 1.2 + seed) ** 2;
+      pose.y = hop * 0.3;
       pose.raiseL = 2.7 + Math.sin(t * 9 + seed) * 0.15;
       pose.raiseR = 2.7 - Math.sin(t * 9 + seed) * 0.15;
       pose.mouth = "o";

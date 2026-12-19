@@ -98,23 +98,22 @@
         {
           "who": "baker",
           "at": [
-            -1,
-            -10.5
+            -5,
+            -10
           ],
           "move": "wave"
         },
         {
           "who": "grandpa",
           "at": [
-            3.5,
-            -9
+            1,
+            -8
           ],
           "to": [
-            3.5,
-            -11
+            1,
+            -10.5
           ],
-          "move": "walk",
-          "face": 180
+          "move": "walk"
         }
       ]
     },
@@ -133,8 +132,8 @@
         {
           "who": "baker",
           "at": [
-            -1,
-            -10.5
+            -5,
+            -10
           ],
           "move": "idle"
         }
@@ -188,7 +187,7 @@
       "camera": {
         "shot": "medium",
         "on": "lady",
-        "side": -20
+        "side": 10
       },
       "actors": [
         {
@@ -372,12 +371,9 @@
       ],
       "place": "plaza",
       "camera": {
-        "shot": "overhead",
-        "on": [
-          0,
-          1
-        ],
-        "side": 0
+        "shot": "medium",
+        "on": "hero",
+        "side": 25
       },
       "actors": [
         {
@@ -391,8 +387,8 @@
         {
           "who": "lady",
           "at": [
-            -4,
-            2.5
+            -2.5,
+            -1.5
           ],
           "move": "stare",
           "look": "hero"
@@ -400,26 +396,8 @@
         {
           "who": "mailman",
           "at": [
-            4,
-            2
-          ],
-          "move": "stare",
-          "look": "hero"
-        },
-        {
-          "who": "grandpa",
-          "at": [
-            -2.5,
-            4.5
-          ],
-          "move": "stare",
-          "look": "hero"
-        },
-        {
-          "who": "kid",
-          "at": [
-            2.2,
-            4.5
+            2.8,
+            -2
           ],
           "move": "stare",
           "look": "hero"
@@ -438,15 +416,14 @@
         {
           "who": "baker",
           "at": [
-            0,
-            -1.5
+            2.6,
+            -1
           ],
           "to": [
-            0,
-            -0.3
+            1.3,
+            0.6
           ],
           "move": "walk",
-          "face": 0,
           "look": "hero"
         },
         {
@@ -455,8 +432,7 @@
             0,
             1.2
           ],
-          "move": "idle",
-          "face": 180
+          "move": "idle"
         }
       ]
     },
@@ -468,8 +444,8 @@
       "place": "plaza",
       "camera": {
         "shot": "push",
-        "on": "hero",
-        "side": 15
+        "on": "baker",
+        "side": 25
       },
       "actors": [
         {
@@ -484,11 +460,11 @@
         {
           "who": "baker",
           "at": [
-            0,
-            -0.3
+            1.3,
+            0.6
           ],
           "move": "idle",
-          "look": "hero"
+          "face": 0
         }
       ]
     },
