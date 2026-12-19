@@ -29,7 +29,7 @@ MIN_CLEARANCE = 10.0  # check: even in the quietest 5% of speech (50 ms windows)
 MIN_MEDIAN = 15.0  # check: and typically this much above it
 ATTACK, RELEASE = 0.06, 0.45  # seconds
 HOLD = 0.35  # a pause must be this long before the music starts to rise
-TARGET_RMS_DB = -15.6  # loudness of the speech parts, roughly -14 LUFS for a voice-led mix
+TARGET_RMS_DB = -17.0  # loudness of the speech parts, roughly -14 LUFS for a voice-led mix
 
 
 def resample(x, sr_in, sr_out):

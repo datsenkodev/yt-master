@@ -40,7 +40,9 @@ def load(path):
         if sr != SR:
             x = np.interp(np.arange(0, len(x), sr / SR), np.arange(len(x)), x)
         return x.astype(np.float64)
-    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-vn", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
+    # Average the channels. ffmpeg's own stereo-to-mono ("-ac 1") adds them at -3 dB each, which
+    # lifts a stereo mix with music 3 dB and reads as clipping that isn't there.
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-vn", "-af", "pan=mono|c0=0.5*c0+0.5*c1", "-ar", str(SR), "-f", "f32le", "-"],
                          capture_output=True, check=True).stdout
     return np.frombuffer(raw, dtype=np.float32).astype(np.float64)
 
