@@ -8,6 +8,7 @@ import type { Beat, CastMember, TownStory, TownTiming, Vec2 } from "./types";
 import { poseAt, positionAt } from "./motion";
 import { Actor, eyeHeight } from "./Character";
 import { PLACES } from "./Places";
+import { Hook, ReelCaptions, REEL_FONT } from "./ReelText";
 
 const CAST = library.cast as Record<string, CastMember>;
 const SKY = "#8fd0ff";
@@ -208,19 +209,30 @@ export const TownVideo: React.FC<TownVideoProps> = ({ story, timing }) => {
   const beat = story.beats[Math.min(i, story.beats.length - 1)];
   const dur = Math.max(0.1, span.end - span.start);
   const p = Math.min(1, Math.max(0, (t - span.start) / dur));
+  const reel = story.style === "reel";
   return (
     <AbsoluteFill style={{ background: SKY }}>
       <ThreeCanvas width={width} height={height} shadows camera={{ fov: 50, near: 0.3, far: 300 }} gl={{ antialias: true }}>
         <Shot beat={beat} p={p} dur={dur} />
       </ThreeCanvas>
-      {beat.title && <Title text={beat.title} local={t - span.start} />}
-      <Captions timing={timing} t={t} />
+      {reel ? (
+        <>
+          {story.hook && i === 0 && <Hook {...story.hook} local={t - span.start} end={dur} />}
+          <ReelCaptions timing={timing} t={t} />
+        </>
+      ) : (
+        <>
+          {beat.title && <Title text={beat.title} local={t - span.start} />}
+          <Captions timing={timing} t={t} />
+        </>
+      )}
       {story.label && (
-        <div style={{ position: "absolute", top: 70, left: 70, fontFamily: FONT, fontSize: 30, color: "#fff", opacity: 0.6, letterSpacing: 3 }}>
+        <div style={{ position: "absolute", top: 70, left: 70, fontFamily: reel ? REEL_FONT : FONT, fontWeight: reel ? 800 : undefined, fontSize: 30, color: "#fff", opacity: 0.6, letterSpacing: 3 }}>
           {story.label}
         </div>
       )}
-      <Audio src={staticFile(`town/${story.id}/voice.wav`)} />
+      {/* With music (scripts/make_music.py + mix_audio.py) the video plays the finished mix; otherwise the voice alone. */}
+      <Audio src={staticFile(`town/${story.id}/${story.music ? "mix" : "voice"}.wav`)} />
     </AbsoluteFill>
   );
 };

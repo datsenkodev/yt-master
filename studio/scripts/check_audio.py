@@ -3,6 +3,7 @@
 
     ../.venv-media/bin/python scripts/check_audio.py public/town/town1/voice.wav
     ../.venv-media/bin/python scripts/check_audio.py out/town1.mp4
+    ../.venv-media/bin/python scripts/check_audio.py out/reel1.mp4 --music   (a video with a music bed)
 
 Exits 1 and says where (in seconds) when it finds any of these:
   - clipping: samples at full scale, which crackle;
@@ -110,7 +111,7 @@ def words_and_breaths(x, release=RELEASE, shortest=3):
     return words, breaths
 
 
-def problems(x):
+def problems(x, music=False):
     found = []
     t = lambda i: round(float(i) / SR, 2)
 
@@ -140,6 +141,11 @@ def problems(x):
     if edges:
         found.append(("hard start or stop (click)", edges[:8]))
 
+    if music:
+        # A video with a music bed: the voice track itself was checked for dropouts and breaths when it
+        # was made (town_voice.py), and the music fills every pause, so only clipping and clicks apply here.
+        return found
+
     dead = np.abs(x) < DEAD
     gaps = []
     for a, b in runs(dead):
@@ -161,9 +167,9 @@ def problems(x):
 
 
 def main():
-    path = sys.argv[1]
+    path = next(a for a in sys.argv[1:] if not a.startswith("--"))
     x = load(path)
-    found = problems(x)
+    found = problems(x, music="--music" in sys.argv)
     if not found:
         print(f"{path}: sound OK")
         return

@@ -1,0 +1,538 @@
+{
+  "id": "reel1",
+  "title": "In this town, the bakery picks your job",
+  "label": "FICTION",
+  "style": "reel",
+  "hook": {
+    "line": "In this town, the bakery picks your job.",
+    "title": "The Empty Loaf",
+    "gold": [
+      "Empty"
+    ]
+  },
+  "music": {
+    "mood": "hopeful",
+    "bpm": 100,
+    "seed": 3
+  },
+  "voice": "am_puck",
+  "speed": 1.15,
+  "beats": [
+    {
+      "text": "In this town, the bakery picks your job.",
+      "gold": [
+        "bakery"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -5
+        ],
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "lady",
+          "at": [
+            -5,
+            1
+          ],
+          "to": [
+            -5,
+            -2
+          ],
+          "move": "walk",
+          "face": 180
+        },
+        {
+          "who": "mailman",
+          "at": [
+            5,
+            2
+          ],
+          "to": [
+            5,
+            -1.5
+          ],
+          "move": "walk",
+          "face": 180,
+          "delay": 0.1
+        },
+        {
+          "who": "kid",
+          "at": [
+            3,
+            4
+          ],
+          "to": [
+            3,
+            1.5
+          ],
+          "move": "walk",
+          "face": 180
+        },
+        {
+          "who": "baker",
+          "at": [
+            0,
+            -11
+          ],
+          "move": "wave"
+        }
+      ]
+    },
+    {
+      "text": "On your 18th birthday, you get one loaf of bread.",
+      "gold": [
+        "18th"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": "baker",
+        "side": -15
+      },
+      "actors": [
+        {
+          "who": "baker",
+          "at": [
+            -1,
+            -10.5
+          ],
+          "move": "wave"
+        },
+        {
+          "who": "grandpa",
+          "at": [
+            3.5,
+            -9
+          ],
+          "to": [
+            3.5,
+            -11
+          ],
+          "move": "walk",
+          "face": 180
+        }
+      ]
+    },
+    {
+      "text": "Whatever's baked inside is your future.",
+      "gold": [
+        "future"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "push",
+        "on": "baker",
+        "side": 12
+      },
+      "actors": [
+        {
+          "who": "baker",
+          "at": [
+            -1,
+            -10.5
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "The mailman found a stamp.",
+      "gold": [
+        "stamp"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "mailman",
+        "side": 20
+      },
+      "actors": [
+        {
+          "who": "mailman",
+          "at": [
+            3.9,
+            -3
+          ],
+          "to": [
+            3.9,
+            0
+          ],
+          "move": "walk"
+        },
+        {
+          "who": "lady",
+          "at": [
+            -4,
+            -9
+          ],
+          "to": [
+            -4,
+            -12
+          ],
+          "move": "walk",
+          "face": 180
+        }
+      ]
+    },
+    {
+      "text": "My neighbor found a paintbrush.",
+      "gold": [
+        "paintbrush"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": "lady",
+        "side": -20
+      },
+      "actors": [
+        {
+          "who": "lady",
+          "at": [
+            -4,
+            1
+          ],
+          "move": "cheer"
+        },
+        {
+          "who": "kid",
+          "at": [
+            2.5,
+            -2
+          ],
+          "move": "wave",
+          "delay": 0.2
+        }
+      ]
+    },
+    {
+      "text": "Grandpa found a fishing hook. He's still fishing.",
+      "gold": [
+        "fishing hook"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "low",
+        "on": "grandpa",
+        "side": -12
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            0.5,
+            0
+          ],
+          "move": "shrug",
+          "delay": 0.45
+        },
+        {
+          "who": "dog",
+          "at": [
+            2,
+            -1
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "This morning, it was finally my turn.",
+      "place": "plaza",
+      "camera": {
+        "shot": "track",
+        "on": "hero",
+        "side": 8
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            5
+          ],
+          "to": [
+            0,
+            1.5
+          ],
+          "move": "walk",
+          "face": 180
+        }
+      ]
+    },
+    {
+      "text": "The whole town came to watch.",
+      "place": "plaza",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          0
+        ],
+        "side": -8
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            1.2
+          ],
+          "move": "idle",
+          "face": 180
+        },
+        {
+          "who": "lady",
+          "at": [
+            -4,
+            2.5
+          ],
+          "move": "stare",
+          "look": "hero"
+        },
+        {
+          "who": "mailman",
+          "at": [
+            4,
+            2
+          ],
+          "move": "stare",
+          "look": "hero"
+        },
+        {
+          "who": "grandpa",
+          "at": [
+            -2.5,
+            4.5
+          ],
+          "move": "stare",
+          "look": "hero"
+        },
+        {
+          "who": "kid",
+          "at": [
+            2.2,
+            4.5
+          ],
+          "move": "stare",
+          "look": "hero"
+        },
+        {
+          "who": "baker",
+          "at": [
+            0,
+            -1.5
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "I broke the bread open, and it was empty.",
+      "say": "I broke the bread open... and it was empty.",
+      "gold": [
+        "empty"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "close",
+        "on": "hero",
+        "side": 6
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            1.2
+          ],
+          "move": "stare",
+          "delay": 0.4
+        },
+        {
+          "who": "baker",
+          "at": [
+            0,
+            -1.5
+          ],
+          "move": "idle",
+          "face": 0
+        }
+      ]
+    },
+    {
+      "text": "No stamp, no paintbrush, nothing at all.",
+      "gold": [
+        "nothing at all"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "overhead",
+        "on": [
+          0,
+          1
+        ],
+        "side": 0
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            1.2
+          ],
+          "move": "shrug"
+        },
+        {
+          "who": "lady",
+          "at": [
+            -4,
+            2.5
+          ],
+          "move": "stare",
+          "look": "hero"
+        },
+        {
+          "who": "mailman",
+          "at": [
+            4,
+            2
+          ],
+          "move": "stare",
+          "look": "hero"
+        },
+        {
+          "who": "grandpa",
+          "at": [
+            -2.5,
+            4.5
+          ],
+          "move": "stare",
+          "look": "hero"
+        },
+        {
+          "who": "kid",
+          "at": [
+            2.2,
+            4.5
+          ],
+          "move": "stare",
+          "look": "hero"
+        }
+      ]
+    },
+    {
+      "text": "Then the baker leaned in and whispered,",
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": "baker",
+        "side": -25
+      },
+      "actors": [
+        {
+          "who": "baker",
+          "at": [
+            0,
+            -1.5
+          ],
+          "to": [
+            0,
+            -0.3
+          ],
+          "move": "walk",
+          "face": 0,
+          "look": "hero"
+        },
+        {
+          "who": "hero",
+          "at": [
+            0,
+            1.2
+          ],
+          "move": "idle",
+          "face": 180
+        }
+      ]
+    },
+    {
+      "text": "\"Empty means you get to choose.\"",
+      "gold": [
+        "choose"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "push",
+        "on": "hero",
+        "side": 15
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            1.2
+          ],
+          "move": "stare",
+          "look": "baker"
+        },
+        {
+          "who": "baker",
+          "at": [
+            0,
+            -0.3
+          ],
+          "move": "idle",
+          "look": "hero"
+        }
+      ]
+    },
+    {
+      "text": "So I chose the bakery.",
+      "say": "So I chose... the bakery.",
+      "gold": [
+        "bakery"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "low",
+        "on": "hero",
+        "side": -10
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            1.2
+          ],
+          "move": "cheer",
+          "delay": 0.3
+        },
+        {
+          "who": "baker",
+          "at": [
+            -1.4,
+            0
+          ],
+          "move": "cheer",
+          "delay": 0.4
+        },
+        {
+          "who": "kid",
+          "at": [
+            2.2,
+            3
+          ],
+          "move": "wave",
+          "delay": 0.4
+        }
+      ]
+    }
+  ]
+}

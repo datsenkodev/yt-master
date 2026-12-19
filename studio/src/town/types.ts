@@ -26,12 +26,18 @@ export type Beat = {
   say?: string; // same words as text, punctuation changed to direct the voice ("Except... the dog.")
   speed?: number; // voice pace for this beat, times the story's speed
   pause?: number; // extra silence in seconds before this beat
+  gold?: string[]; // "reel" style: words (or a few words in a row) shown in gold in the captions
 };
 
 export type TownStory = {
   id: string;
   title: string;
   label?: string;
+  // "reel": the story-short look. Captions a whole phrase at a time with gold key words, a title card
+  // (hook) at the top of the first shot, faster pacing, and music under the voice.
+  style?: "reel";
+  hook?: { line: string; title: string; gold?: string[] };
+  music?: { mood?: "hopeful" | "curious" | "sad"; bpm?: number; seed?: number; file?: string };
   voice?: string;
   speed?: number;
   beats: Beat[];
@@ -41,7 +47,7 @@ export type TownTiming = {
   fps: number;
   duration: number;
   beats: { start: number; end: number }[];
-  words: { start: number; end: number; word: string; chunk: number }[];
+  words: { start: number; end: number; word: string; chunk: number; gold?: boolean }[];
 };
 
 export type CastMember = {
