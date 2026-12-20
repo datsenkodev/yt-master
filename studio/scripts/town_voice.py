@@ -140,6 +140,74 @@ def phrase_lengths(words):
     return out
 
 
+# Kokoro holds the last sound of every sentence for half a second or more ("hook" got 0.6 s of k,
+# "bakery" 0.65 s of y), and fills the time with a breathy "huh", a creak or an exhale: the gasps
+# after "fishing" and "the bakery". So the voice runs on a copy of the model with one change, a cap
+# on how long any single sound may last (MAX_SOUND frames of 25 ms), and every sentence is cut right
+# after its last real sound, using the model's own sound lengths. The copy is made once, next to the
+# original model (needs the `onnx` package).
+MAX_SOUND = 6  # frames of 25 ms: no sound longer than 0.15 s. Inside a sentence no sound measured over 6; a sentence's last sound got 20 to 25
+FRAME = 600  # samples per duration frame at 24 kHz
+CAPPED = "kokoro-v1.0-capped.onnx"
+
+
+def capped_model():
+    path = os.path.join(MODELS, CAPPED)
+    if os.path.exists(path):
+        return path
+    try:
+        import onnx
+        from onnx import helper, TensorProto
+    except ImportError:
+        sys.exit("The voice needs the onnx package once, to make its capped model: .venv-media/bin/pip install onnx")
+    m = onnx.load(os.path.join(MODELS, "kokoro-v1.0.onnx"))
+    g = m.graph
+    dur = "/encoder/Clip_output_0"  # the model's sound lengths, after rounding
+    idx = [i for i, n in enumerate(g.node) if dur in n.output]
+    if not idx:
+        sys.exit("Unexpected Kokoro model: no sound-length node to cap")
+    for n in g.node:
+        for i, x in enumerate(n.input):
+            if x == dur:
+                n.input[i] = "capped_dur"
+    g.input.append(helper.make_tensor_value_info("max_dur", TensorProto.FLOAT, [1]))
+    g.node.insert(idx[0] + 1, helper.make_node("Min", [dur, "max_dur"], ["capped_dur"], name="/encoder/CapDur"))
+    g.output.append(helper.make_tensor_value_info("capped_dur", TensorProto.FLOAT, None))
+    onnx.save(m, path)
+    return path
+
+
+class Voice:
+    """Kokoro with capped sound lengths; speak() returns audio cut to the sentence's own sounds."""
+
+    def __init__(self, tts):
+        import onnxruntime as ort
+        self.tts = tts
+        self.sess = ort.InferenceSession(capped_model(), providers=["CPUExecutionProvider"])
+
+    def speak(self, text, style, speed):
+        phonemes = self.tts.tokenizer.phonemize(text, "en-us")
+        tokens = self.tts.tokenizer.tokenize(phonemes)
+        audio, dur = self.sess.run(None, {
+            "tokens": np.array([[0, *tokens, 0]], dtype=np.int64),
+            "style": np.asarray(style[0], dtype=np.float32).reshape(1, -1),
+            "speed": np.array([speed], dtype=np.float32),
+            "max_dur": np.array([MAX_SOUND], dtype=np.float32),
+        })
+        audio = np.asarray(audio, dtype=np.float32).ravel()
+        dur = np.asarray(dur).ravel().astype(int)
+        # tokens are [start, sounds..., end]; the last real sound is the last one that isn't a pause mark
+        vocab = self.tts.tokenizer.vocab
+        marks = set(" .,;:!?\u2026\u2014-\"'()")
+        chars = [None] + [c for c in phonemes if c in vocab] + [None]  # one per token, like dur
+        real = [i for i, c in enumerate(chars) if c is not None and c not in marks]
+        last = real[-1] if real and len(chars) == len(dur) else len(dur) - 2
+        first = 1
+        a = max(0, dur[:first].sum() * FRAME - int(0.02 * SR))
+        b = min(len(audio), dur[: last + 1].sum() * FRAME + int(0.04 * SR))
+        return audio[a:b]
+
+
 def voice_style(tts, spec):
     """'am_puck' or a blend like 'am_puck:0.7,am_michael:0.3', fixed to the STYLE_ROW style."""
     style, total = None, 0.0
@@ -190,8 +258,8 @@ def words_only(x):
 def fade(x, a=FADE_IN, b=FADE_OUT):
     x = x.copy()
     na, nb = min(int(a * SR), len(x) // 2), min(int(b * SR), len(x) // 2)
-    if na:
-        x[:na] *= np.linspace(0, 1, na, dtype=np.float32)
+    if na:  # raised-cosine: starts very gently, so a word that begins on a loud vowel can't click
+        x[:na] *= (0.5 - 0.5 * np.cos(np.linspace(0, np.pi, na))).astype(np.float32)
     if nb:
         x[-nb:] *= np.linspace(1, 0, nb, dtype=np.float32)
     return x
@@ -382,6 +450,7 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
 
     tts = Kokoro(os.path.join(MODELS, "kokoro-v1.0.onnx"), os.path.join(MODELS, "voices-v1.0.bin"))
+    voice_model = Voice(tts)
     style = voice_style(tts, voice)
     track = [np.zeros(int(LEAD_IN * SR), dtype=np.float32)]
     t = LEAD_IN
@@ -412,9 +481,7 @@ def main():
         spoken = []
         for group in groups_of(tts, sentences(said)):
             text = spoken_text(group)
-            audio, rate = tts.create(text, voice=style, speed=pace, lang="en-us")
-            assert rate == SR, rate
-            audio = trim(audio.astype(np.float32))
+            audio = trim(voice_model.speak(text, style, pace))
             n = phoneme_count(tts, text)
             if n < MIN_PHONEMES:
                 problems.append(f'beat {bi + 1}: "{text}" is too short for the voice to say cleanly ({n} sounds, '

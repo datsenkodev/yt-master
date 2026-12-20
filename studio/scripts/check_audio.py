@@ -81,6 +81,31 @@ def frame_levels(x):
     return db, zcr
 
 
+CORE = 24  # the body of a word is at most this far below the voice; quieter sound after the last one is a tail
+BURST_ZCR = 2000  # a final t, k or p releases as a short burst of noise (very many zero crossings)
+TAIL_NOISE = 44  # check: hiss after a phrase (breath, "huh") louder than this below the voice is a gasp
+TAIL_ZCR = 1000
+
+
+def phrase_end(db, zcr, ref, s, e, release=RELEASE):
+    """Frame where a phrase really ends. The sound blob of the last word often runs on into a breathy
+    "huh", a creaky "uh" or an exhale that never drops far enough to split it off (the "fishing",
+    "hook" and "bakery" gasps). So the word ends at its last loud frame (CORE dB below the voice), plus
+    a final consonant burst (t, k, p) if one follows right away; whatever follows is not the word.
+    `release` beyond RELEASE adds slack frames (the check allows for the room and codec smear)."""
+    loud = np.where(db[s:e] >= ref - CORE)[0]
+    end = s + (loud[-1] + 1 if len(loud) else e - s)
+    k = end
+    while k < min(len(db), end + NEAR) and db[k] < ref - CORE:
+        k += 1
+    if k < len(db) and k < end + NEAR and zcr[k] >= BURST_ZCR:
+        j = k
+        while j < min(len(db), k + 8) and db[j] >= ref - CORE:
+            j += 1
+        end = j
+    return min(len(db), end + max(0, release - RELEASE) + 2)
+
+
 def words_and_breaths(x, release=RELEASE, shortest=3):
     """Spans (start, end) in samples of the words in x, and of the breaths and gasps between and around them."""
     db, zcr = frame_levels(x)
@@ -101,16 +126,15 @@ def words_and_breaths(x, release=RELEASE, shortest=3):
     keep = np.zeros(len(db), dtype=bool)
     words = []
     for s, e in phrases:
-        s0, e0 = s, e
-        for a, b in blobs:  # a consonant after the phrase
-            if a >= e0 and a - e <= NEAR and a < e0 + 2 * release:
-                e = min(b, max(e, a + release))
+        s0 = s
+        e = phrase_end(db, zcr, ref, s, e, release)
         for a, b in reversed(blobs):  # a consonant leading into it
             if b <= s0 and s - b <= NEAR and b > s0 - 2 * ONSET:
                 s = max(a, min(s, b - ONSET))
         keep[s:e] = True
         words.append((s * HOP, e * HOP))
-    breaths = [(a * HOP, b * HOP) for a, b in runs(sound & ~keep) if b - a >= shortest]
+    hiss = (db > ref - TAIL_NOISE) & (zcr > TAIL_ZCR)
+    breaths = [(a * HOP, b * HOP) for a, b in runs((sound | hiss) & ~keep) if b - a >= shortest]
     return words, breaths
 
 
