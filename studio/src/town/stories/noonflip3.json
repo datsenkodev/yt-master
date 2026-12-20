@@ -100,8 +100,11 @@
       "sky": "night",
       "place": "clouds",
       "camera": {
-        "shot": "track",
-        "on": "hero",
+        "shot": "wide",
+        "on": [
+          0,
+          -17
+        ],
         "side": 160
       },
       "actors": [

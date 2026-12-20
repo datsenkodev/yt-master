@@ -230,22 +230,22 @@
       ],
       "place": "island",
       "camera": {
-        "shot": "track",
+        "shot": "medium",
         "on": "hero",
-        "side": 0
+        "side": 20
       },
       "actors": [
         {
           "who": "hero",
           "at": [
             0,
-            -9
+            -6.5
           ],
           "to": [
             0,
             -2
           ],
-          "move": "run"
+          "move": "walk"
         }
       ]
     },
@@ -269,13 +269,13 @@
           "who": "hero",
           "at": [
             0,
-            -4
+            -3
           ],
           "to": [
             0,
             -1
           ],
-          "move": "run"
+          "move": "walk"
         }
       ]
     },
