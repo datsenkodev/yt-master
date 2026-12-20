@@ -124,6 +124,9 @@ Set `"style": "reel"` in a story (see `src/town/stories/reel1.json`) for the loo
   low on the screen, white with a dark edge, in Noto Sans Black (bundled in `public/fonts/`, free
   under the SIL Open Font License). Per beat, `"gold": ["bakery", "nothing at all"]` turns key words,
   numbers or a punchline gold.
+- `"captions": "word"` shows one word at a time instead, big and bright yellow-green with a black edge
+  (the other common story-short look). Word timing is estimated from the voice, not recognized, so
+  a word can land a little early or late.
 - `"hook": {"line": "In this town, ...", "title": "The Empty Loaf", "gold": ["Empty"]}` puts a title
   card at the top of the first shot.
 - Shorter gaps between beats, so the cuts come every two or three seconds.
@@ -133,8 +136,10 @@ Set `"style": "reel"` in a story (see `src/town/stories/reel1.json`) for the loo
   uses your own track from `public/music/` instead (only with a license that allows monetized
   YouTube videos, for example the YouTube Audio Library's "no attribution required" tracks).
 - `scripts/mix_audio.py` keeps the music about 20 dB under the voice while the narrator speaks, lets
-  it rise 8 dB in pauses, and brings the mix to about -15 LUFS. It fails if the music ever gets too
-  close to the voice. The render then checks the mix for clipping and clicks.
+  it rise 8 dB in pauses, and brings the mix to about -14 LUFS (YouTube's level, loud enough for a phone
+  speaker) with a peak limiter. It fails if the music ever gets too close to the voice. The render then
+  checks the video's sound: it fails if there is no audio track, the audio isn't AAC, it is too quiet
+  to hear, or it clips or clicks.
 
 ```
 ../.venv-media/bin/python scripts/town_voice.py reel1

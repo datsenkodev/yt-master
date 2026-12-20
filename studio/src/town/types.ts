@@ -36,6 +36,7 @@ export type TownStory = {
   // "reel": the story-short look. Captions a whole phrase at a time with gold key words, a title card
   // (hook) at the top of the first shot, faster pacing, and music under the voice.
   style?: "reel";
+  captions?: "phrase" | "word"; // "reel" captions: a phrase at a time (default) or one word at a time in bright yellow
   hook?: { line: string; title: string; gold?: string[] };
   music?: { mood?: "hopeful" | "curious" | "sad"; bpm?: number; seed?: number; file?: string };
   voice?: string;

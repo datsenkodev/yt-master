@@ -45,9 +45,10 @@ const Word: React.FC<{ w: string; gold?: boolean; size: number }> = ({ w, gold, 
 );
 
 /** One phrase at a time, from its first word until its last word ends (held a moment over short gaps). */
-export const ReelCaptions: React.FC<{ timing: TownTiming; t: number }> = ({ timing, t }) => {
+export const ReelCaptions: React.FC<{ timing: TownTiming; t: number; word?: boolean }> = ({ timing, t, word }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  if (word) return <WordCaption timing={timing} t={t} />;
   const lines: { start: number; end: number; words: TownTiming["words"] }[] = [];
   for (const w of timing.words) {
     const last = lines[lines.length - 1];
@@ -99,6 +100,41 @@ export const Hook: React.FC<{ line: string; title: string; gold?: string[]; loca
             <Word w={w} gold={marks.has(bare(w))} size={big} />
           </React.Fragment>
         ))}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const NEON = "#e9ff3c";
+
+/** One word at a time, big and bright yellow-green, in the middle low on the screen (the other common story-short look). */
+const WordCaption: React.FC<{ timing: TownTiming; t: number }> = ({ timing, t }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const words = timing.words;
+  const k = words.findIndex((w, i) => t >= w.start && t < Math.min(w.end + 0.35, words[i + 1]?.start ?? Infinity));
+  if (k < 0) return null;
+  const w = words[k];
+  const text = w.word.replace(/^["']+|[,.;:!?"']+$/g, "");
+  const size = fit(text, 118);
+  const local = frame - Math.round(w.start * fps);
+  const s = interpolate(local, [0, 2], [0.85, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <AbsoluteFill style={{ alignItems: "center", top: 1270 }}>
+      <div style={{ transform: `scale(${s})` }}>
+        <span
+          style={{
+            fontFamily: REEL_FONT,
+            fontWeight: 900,
+            fontSize: size,
+            color: NEON,
+            WebkitTextStroke: `${Math.round(size * 0.13)}px #000`,
+            paintOrder: "stroke fill",
+            textShadow: `0 ${Math.round(size * 0.07)}px ${Math.round(size * 0.12)}px rgba(0,0,0,0.6)`,
+          }}
+        >
+          {text}
+        </span>
       </div>
     </AbsoluteFill>
   );

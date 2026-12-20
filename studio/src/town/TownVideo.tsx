@@ -218,7 +218,7 @@ export const TownVideo: React.FC<TownVideoProps> = ({ story, timing }) => {
       {reel ? (
         <>
           {story.hook && i === 0 && <Hook {...story.hook} local={t - span.start} end={dur} />}
-          <ReelCaptions timing={timing} t={t} />
+          <ReelCaptions timing={timing} t={t} word={story.captions === "word"} />
         </>
       ) : (
         <>

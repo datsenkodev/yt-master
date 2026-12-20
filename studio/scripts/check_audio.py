@@ -5,7 +5,8 @@
     ../.venv-media/bin/python scripts/check_audio.py out/town1.mp4
     ../.venv-media/bin/python scripts/check_audio.py out/reel1.mp4 --music   (a video with a music bed)
 
-Exits 1 and says where (in seconds) when it finds any of these:
+Exits 1 when a video has no audio track, isn't AAC, or is too quiet to hear (QUIET_DB), and says
+where (in seconds) when it finds any of these:
   - clipping: samples at full scale, which crackle;
   - hard starts or stops: sound jumping in or out of silence with no fade, which clicks;
   - dropouts: a few milliseconds of dead silence in the middle of speech;
@@ -168,9 +169,30 @@ def problems(x, music=False):
     return found
 
 
+QUIET_DB = -30.0  # a finished video whose sound is quieter than this on average is as good as silent
+
+
+def has_audio_stream(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_name",
+                          "-of", "csv=p=0", path], capture_output=True, text=True).stdout.split()
+    return out
+
+
 def main():
     path = next(a for a in sys.argv[1:] if not a.startswith("--"))
+    if not path.lower().endswith(".wav"):
+        codecs = has_audio_stream(path)
+        if not codecs:
+            print(f"{path}: NO SOUND: the video has no audio track")
+            sys.exit(1)
+        if codecs[0] != "aac":
+            print(f"{path}: the audio is {codecs[0]}, not AAC; phones and YouTube expect AAC")
+            sys.exit(1)
     x = load(path)
+    level = 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-12) if len(x) else -120.0
+    if level < QUIET_DB:
+        print(f"{path}: NO SOUND: the audio averages {level:.1f} dBFS, too quiet to hear (needs at least {QUIET_DB})")
+        sys.exit(1)
     found = problems(x, music="--music" in sys.argv)
     if not found:
         print(f"{path}: sound OK")

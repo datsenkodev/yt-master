@@ -11,7 +11,8 @@ Reads public/town/<id>/voice.wav and the music (music.wav from make_music.py, or
   video moving between lines, the way a short's music "breathes" around the narration.
 - The music ducks quickly when a line starts (ATTACK) and rises slowly after it (RELEASE), so it
   never pumps on the short gaps between words.
-- The whole mix is brought to about -14 LUFS-ish loudness (simple RMS estimate) and peaks at -1 dBFS.
+- The whole mix is brought to about -14 LUFS, loud enough for a phone speaker, with a peak limiter
+  keeping it under -1 dBFS.
 
 Then it checks itself and fails if the music ever comes within MIN_CLEARANCE dB of the voice while
 someone is speaking, or if the mix clips.
@@ -29,7 +30,7 @@ MIN_CLEARANCE = 10.0  # check: even in the quietest 5% of speech (50 ms windows)
 MIN_MEDIAN = 15.0  # check: and typically this much above it
 ATTACK, RELEASE = 0.06, 0.45  # seconds
 HOLD = 0.35  # a pause must be this long before the music starts to rise
-TARGET_RMS_DB = -17.0  # loudness of the speech parts, roughly -14 LUFS for a voice-led mix
+TARGET_RMS_DB = -16.9  # loudness of the speech parts, roughly -14 LUFS for a voice-led mix
 
 
 def resample(x, sr_in, sr_out):
@@ -82,6 +83,29 @@ def duck_curve(speaking, hop):
     return g
 
 
+def limit(x, ceiling=0.89, attack=0.004, release=0.12):
+    """Peak limiter: turns down only the short peaks above the ceiling, so the mix can be loud enough
+    for a phone speaker (about -14 LUFS) without the loudest syllables clipping."""
+    hop = int(0.001 * SR)
+    n = len(x) // hop + 1
+    pad = np.zeros((n * hop, x.shape[1]))
+    pad[: len(x)] = x
+    peaks = np.abs(pad).reshape(n, hop, -1).max(axis=(1, 2))
+    need = np.minimum(1.0, ceiling / np.maximum(peaks, 1e-9))
+    # look ahead: start turning down `attack` before each peak
+    la = int(attack / 0.001)
+    ahead = np.array([need[i:i + la + 1].min() for i in range(n)])
+    g = np.empty(n)
+    cur = 1.0
+    kr = np.exp(-0.001 / release)
+    for i, t in enumerate(ahead):
+        cur = t if t < cur else kr * cur + (1 - kr) * t
+        g[i] = cur
+    gains = np.repeat(g, hop)[: len(x)]
+    y = x * gains[:, None]
+    return np.clip(y, -ceiling, ceiling)
+
+
 def main():
     sid = sys.argv[1]
     out_dir = os.path.join(STUDIO, "public", "town", sid)
@@ -119,9 +143,7 @@ def main():
     mdb_all = frames_db(mix.mean(axis=1), hop)
     speech_level = np.median(mdb_all[: len(speaking)][speaking]) if speaking.any() else np.median(mdb_all)
     mix *= 10 ** ((TARGET_RMS_DB - speech_level) / 20)
-    peak = np.abs(mix).max()
-    if peak > 0.89:
-        mix *= 0.89 / peak
+    mix = limit(mix, 0.8)  # -2 dBFS: room for the AAC encoder, which overshoots peaks a little
 
     # self-check: how far below the voice is the music while speaking?
     win = int(0.05 * SR)
