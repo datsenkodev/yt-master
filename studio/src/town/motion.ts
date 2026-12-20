@@ -46,6 +46,15 @@ export function positionAt(cue: ActorCue, p: number): Vec2 {
   return [lerp(cue.at[0], to[0], k), lerp(cue.at[1], to[1], k)];
 }
 
+/** Height above the ground at progress p: floating up or falling down between `up` and `upTo`. */
+export function heightAt(cue: ActorCue, p: number): number {
+  const a = cue.up ?? 0;
+  const b = cue.upTo ?? a;
+  const k = clamp01((p - (cue.delay ?? 0)) / Math.max(0.05, 1 - (cue.delay ?? 0)));
+  // rising starts slowly and speeds up (gravity gone); falling speeds up too
+  return lerp(a, b, k * k);
+}
+
 function travelProgress(cue: ActorCue, p: number): number {
   const start = cue.delay ?? 0;
   switch (cue.move) {
@@ -120,6 +129,7 @@ export function poseAt(cue: ActorCue, p: number, dur: number, seed: number, othe
     pose.y = 0;
   };
 
+  const above = heightAt(cue, p);
   switch (cue.move) {
     case "walk":
     case "run": {
@@ -150,6 +160,26 @@ export function poseAt(cue: ActorCue, p: number, dur: number, seed: number, othe
       pose.yaw = angleLerp(deg(cue.face ?? 0), travelYaw, kk);
       if (moving) swing(gait(STRIDE, MAX_CYCLE_HZ), 0.5);
       else pose.y = breathe;
+      break;
+    }
+    case "hold": {
+      // gripping a post with both hands, braced, a little shake from the pull
+      pose.armL = -1.35;
+      pose.armR = -1.35;
+      pose.lean = 0.22;
+      pose.leg = 0.12;
+      pose.mouth = "flat";
+      pose.y = Math.abs(Math.sin(t * 7 + seed)) * 0.03;
+      break;
+    }
+    case "float": {
+      // weightless: arms out, legs kicking slowly, the body turning over
+      const k = clamp01((p - (cue.delay ?? 0)) / Math.max(0.05, 1 - (cue.delay ?? 0)));
+      pose.raiseL = 1.5 + Math.sin(t * 2.2 + seed) * 0.35;
+      pose.raiseR = 1.5 - Math.sin(t * 2.2 + seed) * 0.35;
+      pose.leg = Math.sin(t * 2.6 + seed) * 0.35;
+      pose.lean = deg(cue.spin ?? 0) * k;
+      pose.mouth = "o";
       break;
     }
     case "cheer": {
@@ -200,6 +230,7 @@ export function poseAt(cue: ActorCue, p: number, dur: number, seed: number, othe
     default:
       pose.y = breathe;
   }
+  pose.y += above;
 
   // Turn the head towards another actor, as far as a neck allows.
   if (cue.look) {

@@ -1,0 +1,473 @@
+{
+  "id": "noonflip3",
+  "title": "Noon Flip, Part 3",
+  "label": "FICTION",
+  "style": "reel",
+  "voice": "am_puck",
+  "speed": 1.15,
+  "hook": {
+    "part": "Part 3",
+    "line": "I had until midnight to get home.",
+    "title": "Midnight",
+    "gold": [
+      "Midnight"
+    ]
+  },
+  "end": "The End",
+  "music": {
+    "mood": "hopeful",
+    "bpm": 100,
+    "seed": 13
+  },
+  "beats": [
+    {
+      "text": "I had until midnight to get back home.",
+      "gold": [
+        "midnight"
+      ],
+      "sky": "night",
+      "place": "clouds",
+      "camera": {
+        "shot": "medium",
+        "on": "hero",
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            -4
+          ],
+          "move": "idle"
+        },
+        {
+          "who": "wren",
+          "at": [
+            -1.5,
+            -5
+          ],
+          "move": "idle",
+          "look": "hero"
+        }
+      ]
+    },
+    {
+      "text": "Wren knew the way, across the cloud bridge.",
+      "gold": [
+        "cloud bridge"
+      ],
+      "sky": "night",
+      "place": "clouds",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -14
+        ],
+        "side": -15
+      },
+      "actors": [
+        {
+          "who": "wren",
+          "at": [
+            0.4,
+            -8
+          ],
+          "to": [
+            0.4,
+            -14
+          ],
+          "move": "run"
+        },
+        {
+          "who": "hero",
+          "at": [
+            -0.4,
+            -7
+          ],
+          "to": [
+            -0.4,
+            -13
+          ],
+          "move": "run",
+          "delay": 0.05
+        }
+      ]
+    },
+    {
+      "text": "We ran as the fog under our feet got thinner.",
+      "sky": "night",
+      "place": "clouds",
+      "camera": {
+        "shot": "track",
+        "on": "hero",
+        "side": 160
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            -0.4,
+            -13
+          ],
+          "to": [
+            -0.4,
+            -20
+          ],
+          "move": "run"
+        },
+        {
+          "who": "wren",
+          "at": [
+            0.4,
+            -14
+          ],
+          "to": [
+            0.4,
+            -21
+          ],
+          "move": "run"
+        }
+      ]
+    },
+    {
+      "text": "One minute to midnight. The edge.",
+      "gold": [
+        "One minute"
+      ],
+      "sky": "night",
+      "place": "clouds",
+      "camera": {
+        "shot": "medium",
+        "on": "hero",
+        "side": 15
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            -0.4,
+            -21.5
+          ],
+          "move": "idle",
+          "face": 180
+        },
+        {
+          "who": "wren",
+          "at": [
+            0.6,
+            -21
+          ],
+          "move": "idle",
+          "face": 180
+        }
+      ]
+    },
+    {
+      "text": "I looked down, and there was my island, far below.",
+      "gold": [
+        "my island"
+      ],
+      "sky": "night",
+      "place": "clouds",
+      "camera": {
+        "shot": "close",
+        "on": "hero",
+        "side": 0
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            -0.4,
+            -21.5
+          ],
+          "move": "stare"
+        }
+      ]
+    },
+    {
+      "text": "Wren stepped back. She wasn't coming with me.",
+      "gold": [
+        "wasn't coming"
+      ],
+      "sky": "night",
+      "place": "clouds",
+      "camera": {
+        "shot": "medium",
+        "on": "wren",
+        "side": -15
+      },
+      "actors": [
+        {
+          "who": "wren",
+          "at": [
+            0.6,
+            -21
+          ],
+          "to": [
+            0.8,
+            -19.5
+          ],
+          "move": "walkBack",
+          "face": 180
+        },
+        {
+          "who": "hero",
+          "at": [
+            -0.4,
+            -21.5
+          ],
+          "move": "idle",
+          "look": "wren"
+        }
+      ]
+    },
+    {
+      "text": "\"Take my hand,\" I said. \"Just trust me.\"",
+      "say": "\"Take my hand,\" I said... \"Just trust me.\"",
+      "sky": "night",
+      "place": "clouds",
+      "camera": {
+        "shot": "close",
+        "on": "hero",
+        "side": 15
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            -0.4,
+            -21.5
+          ],
+          "move": "wave",
+          "look": "wren"
+        },
+        {
+          "who": "wren",
+          "at": [
+            0.8,
+            -19.5
+          ],
+          "move": "idle",
+          "face": 180
+        }
+      ]
+    },
+    {
+      "text": "The bell rang, and gravity flipped.",
+      "gold": [
+        "gravity flipped"
+      ],
+      "sky": "night",
+      "place": "island",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -9
+        ],
+        "side": 0
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -3,
+            -2
+          ],
+          "move": "idle",
+          "face": 180
+        }
+      ]
+    },
+    {
+      "text": "We fell, together, all the way down.",
+      "sky": "night",
+      "place": "island",
+      "camera": {
+        "shot": "low",
+        "on": "hero",
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            1
+          ],
+          "move": "float",
+          "up": 14,
+          "upTo": 3,
+          "spin": -60
+        },
+        {
+          "who": "wren",
+          "at": [
+            1.3,
+            0.6
+          ],
+          "move": "float",
+          "up": 15,
+          "upTo": 4,
+          "spin": 50
+        }
+      ]
+    },
+    {
+      "text": "We landed right in Grandpa's garden.",
+      "gold": [
+        "Grandpa's garden"
+      ],
+      "sky": "night",
+      "place": "island",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          0
+        ],
+        "side": -10
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            1
+          ],
+          "move": "float",
+          "up": 3,
+          "upTo": 0
+        },
+        {
+          "who": "wren",
+          "at": [
+            1.3,
+            0.6
+          ],
+          "move": "float",
+          "up": 4,
+          "upTo": 0
+        },
+        {
+          "who": "grandpa",
+          "at": [
+            -3,
+            -2
+          ],
+          "move": "stare",
+          "look": "wren"
+        }
+      ]
+    },
+    {
+      "text": "Grandpa stared at her for a long, long time.",
+      "sky": "night",
+      "place": "island",
+      "camera": {
+        "shot": "close",
+        "on": "grandpa",
+        "side": 35
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -3,
+            -2
+          ],
+          "move": "stare",
+          "look": "wren"
+        },
+        {
+          "who": "wren",
+          "at": [
+            1.3,
+            0.6
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "Then he smiled. \"Hello, big sister.\"",
+      "say": "Then he smiled... \"Hello, big sister.\"",
+      "gold": [
+        "big sister"
+      ],
+      "sky": "night",
+      "place": "island",
+      "camera": {
+        "shot": "push",
+        "on": "grandpa",
+        "side": 15
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -3,
+            -2
+          ],
+          "move": "idle",
+          "look": "wren"
+        },
+        {
+          "who": "wren",
+          "at": [
+            1.3,
+            0.6
+          ],
+          "move": "idle",
+          "look": "grandpa"
+        }
+      ]
+    },
+    {
+      "text": "Turns out, above the clouds, nobody ever gets older.",
+      "gold": [
+        "nobody ever gets older"
+      ],
+      "sky": "night",
+      "place": "island",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          -0.5,
+          0
+        ],
+        "side": 8
+      },
+      "actors": [
+        {
+          "who": "wren",
+          "at": [
+            1.3,
+            0.6
+          ],
+          "move": "cheer"
+        },
+        {
+          "who": "grandpa",
+          "at": [
+            -1.2,
+            -0.4
+          ],
+          "move": "cheer",
+          "delay": 0.2
+        },
+        {
+          "who": "hero",
+          "at": [
+            0,
+            1.5
+          ],
+          "move": "wave"
+        }
+      ]
+    }
+  ]
+}

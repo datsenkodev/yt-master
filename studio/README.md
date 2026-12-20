@@ -81,7 +81,11 @@ On Windows the Python path is `..\.venv-media\Scripts\python`. The video goes to
   inhale or a breathy "huh"; the voice step keeps only the words of each line (found by their vowels,
   with the consonants that belong to them) and cuts the rest, using the same rule as the check. The voice never says a very short piece (like "Except...") on its own,
   because Kokoro garbles it ("Except-uh"); it says it together with the next piece and puts the pause
-  in afterwards. A beat with only a word or two fails the voice step: give it a few more words.
+  in afterwards. Kokoro also holds the last sound of every sentence for half a second (four times
+  longer than any other sound) and fills it with a gasp, a creak or an exhale. The voice step runs on a
+  copy of the model with a cap on how long one sound may last (`models/kokoro-v1.0-capped.onnx`, made
+  automatically the first time; needs `pip install onnx` in `.venv-media`) and cuts each sentence right
+  after its last sound. A beat with only a word or two fails the voice step: give it a few more words.
 
 ### Write a new story
 

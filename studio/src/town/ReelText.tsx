@@ -80,7 +80,7 @@ export const ReelCaptions: React.FC<{ timing: TownTiming; t: number; word?: bool
 };
 
 /** Title card at the top of the first shot: the premise in small type, the title big, key words in gold. */
-export const Hook: React.FC<{ line: string; title: string; gold?: string[]; local: number; end: number }> = ({ line, title, gold = [], local, end }) => {
+export const Hook: React.FC<{ line: string; title: string; gold?: string[]; part?: string; local: number; end: number }> = ({ line, title, gold = [], part, local, end }) => {
   const o = Math.min(
     interpolate(local, [0, 0.2], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
     interpolate(local, [end - 0.2, end], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
@@ -90,9 +90,16 @@ export const Hook: React.FC<{ line: string; title: string; gold?: string[]; loca
   const big = fit(title, 112);
   return (
     <AbsoluteFill style={{ alignItems: "center", paddingTop: 170, opacity: o }}>
-      <div style={{ textAlign: "center", lineHeight: 1.1 }}>
-        <Word w={line} size={fit(line, 46)} />
-      </div>
+      {part && (
+        <div style={{ textAlign: "center", lineHeight: 1.1, marginBottom: 6 }}>
+          <Word w={part.toUpperCase()} gold size={44} />
+        </div>
+      )}
+      {line && (
+        <div style={{ textAlign: "center", lineHeight: 1.1 }}>
+          <Word w={line} size={fit(line, 46)} />
+        </div>
+      )}
       <div style={{ textAlign: "center", lineHeight: 1.1, marginTop: 8 }}>
         {title.split(" ").map((w, k) => (
           <React.Fragment key={k}>

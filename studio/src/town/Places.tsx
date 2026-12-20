@@ -197,4 +197,5 @@ export const Plaza: React.FC = () => (
   </group>
 );
 
+// The sky places live in Sky.tsx, which imports pieces from here; they're registered in TownVideo.
 export const PLACES: Record<string, React.FC> = { street: Street, plaza: Plaza };
