@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""One-time account authorisation for Instagram and TikTok. Run it on YOUR machine.
+"""One-time TikTok account authorisation. Run it on YOUR machine.
 
-    python3 auth.py instagram
     python3 auth.py tiktok
 
-(YouTube uses auth_youtube.py.)
+(YouTube uses auth_youtube.py. Instagram needs no script: its token comes from "Generate token"
+in the Meta app, see POSTING.md.)
 
 It prints a link. Open it, approve with the account you post from, and the platform sends your
 browser to your redirect URL with ?code=... in the address bar. Copy that whole address back into
@@ -13,12 +13,9 @@ time. The token is saved to ~/.config/yt-master/<platform>.json with owner-only 
 Never paste the token, the app secret or that address into a chat.
 
 App settings come from the environment or ~/.config/yt-master/.env:
-    IG_APP_ID, IG_APP_SECRET, IG_REDIRECT_URI
     TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET, TIKTOK_REDIRECT_URI, TIKTOK_SCOPES (default video.upload)
 """
-import secrets, sys, time, urllib.parse
-
-import os
+import os, secrets, sys, time, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from posting import config, http  # noqa: E402
 from posting.base import PostingError  # noqa: E402
@@ -41,37 +38,6 @@ def ask_code(url, state):
     if "code" not in q:
         sys.exit("no code in that address: " + ", ".join(f"{k}={v[0]}" for k, v in q.items() if k != "state"))
     return q["code"][0]
-
-
-def instagram():
-    app_id, secret, redirect = need("IG_APP_ID", "IG_APP_SECRET", "IG_REDIRECT_URI")
-    state = secrets.token_urlsafe(16)
-    url = "https://www.instagram.com/oauth/authorize?" + urllib.parse.urlencode({
-        "client_id": app_id, "redirect_uri": redirect, "response_type": "code", "state": state,
-        "scope": "instagram_business_basic,instagram_business_content_publish"})
-    code = ask_code(url, state)
-    _, _, short = http.request("POST", "https://api.instagram.com/oauth/access_token", form={
-        "client_id": app_id, "client_secret": secret, "grant_type": "authorization_code",
-        "redirect_uri": redirect, "code": code})
-    data = (short.get("data") or [short])[0]
-    if "access_token" not in data:
-        sys.exit(f"code exchange failed: {short}")
-    _, _, long = http.request("GET", "https://graph.instagram.com/access_token", params={
-        "grant_type": "ig_exchange_token", "client_secret": secret,
-        "access_token": data["access_token"]})
-    if "access_token" not in long:
-        sys.exit(f"long-lived exchange failed: {long}")
-    ver = config.env("IG_API_VERSION", "v27.0")
-    _, _, me = http.request("GET", f"https://graph.instagram.com/{ver}/me",
-                            params={"fields": "user_id,username,account_type"},
-                            headers={"Authorization": f"Bearer {long['access_token']}"})
-    now = time.time()
-    config.write_tokens("instagram", {
-        "access_token": long["access_token"], "user_id": str(me.get("user_id") or data.get("user_id")),
-        "username": me.get("username", ""), "issued_at": now,
-        "expires_at": now + int(long.get("expires_in", 60 * 86400))})
-    print(f"saved {config.token_path('instagram')} for @{me.get('username', '?')} "
-          f"({me.get('account_type', 'unknown type')}); token lasts 60 days and post.py renews it")
 
 
 def tiktok():
@@ -98,10 +64,10 @@ def tiktok():
 
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in ("instagram", "tiktok"):
+    if len(sys.argv) != 2 or sys.argv[1] != "tiktok":
         sys.exit(__doc__)
     try:
-        {"instagram": instagram, "tiktok": tiktok}[sys.argv[1]]()
+        tiktok()
     except PostingError as e:
         sys.exit(str(e))
 

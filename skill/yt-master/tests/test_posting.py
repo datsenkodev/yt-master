@@ -39,8 +39,7 @@ class Base(unittest.TestCase):
         env = {"YT_MASTER_CONFIG_DIR": self.tmp.name}
         self.env = mock.patch.dict(os.environ, env, clear=False)
         self.env.start()
-        for k in ("TIKTOK_MODE", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEY",
-                  "YT_CLIENT_ID", "YT_CLIENT_SECRET", "TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET"):
+        for k in ("TIKTOK_MODE", "IG_USER_ID", "IG_USERNAME", "YT_CLIENT_ID", "YT_CLIENT_SECRET", "TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET"):
             os.environ.pop(k, None)
         config._loaded = False
         self.video = os.path.join(self.tmp.name, "clip.mp4")
@@ -104,60 +103,45 @@ class YouTubeTest(Base):
         self.assertEqual(meta["status"]["publishAt"], "2026-12-22T18:00:00Z")
 
 
-class FakeHost:
-    def __init__(self):
-        self.removed = []
-
-    def missing(self):
-        return []
-
-    def put(self, path):
-        return "n/clip.mp4", "https://host/signed"
-
-    def remove(self, name):
-        self.removed.append(name)
-
-
 class InstagramTest(Base):
     def setUp(self):
         super().setUp()
-        import time
-        config.write_tokens("instagram", {"access_token": "T", "user_id": "42",
-                                          "issued_at": time.time(), "expires_at": time.time() + 50 * 86400})
+        os.environ["IG_ACCESS_TOKEN"] = "TOK"
+        self.addCleanup(os.environ.pop, "IG_ACCESS_TOKEN", None)
 
-    def test_reel_flow_and_cleanup(self):
-        host = FakeHost()
+    def test_reel_resumable_upload_flow(self):
         f = self.fake([
-            ("POST", "/42/media", {"id": "C1"}),
+            ("GET", "/me/assigned_instagram_accounts", {"data": [{"id": "42", "username": "foxpost_ig"}]}),
+            ("POST", "graph.facebook.com/v26.0/42/media", {"id": "C1"}),
+            ("POST", "rupload.facebook.com/ig-api-upload/C1", {"success": True}),
             ("GET", "/C1", {"status_code": "IN_PROGRESS"}),
             ("GET", "/C1", {"status_code": "FINISHED"}),
             ("POST", "/42/media_publish", {"id": "M1"}),
             ("GET", "/M1", {"permalink": "https://www.instagram.com/reel/abc/"}),
         ])
-        ig = Instagram(host=host, sleep=lambda s: None)
-        res = ig.publish(Post(id="p", platform="instagram", file=self.video, caption="Hi #fox"))
+        res = Instagram(sleep=lambda s: None).publish(
+            Post(id="p", platform="instagram", file=self.video, caption="Hi #fox"))
         self.assertEqual((res.remote_id, res.url), ("M1", "https://www.instagram.com/reel/abc/"))
-        form = f.calls[0][2]["form"]
-        self.assertEqual((form["media_type"], form["video_url"]), ("REELS", "https://host/signed"))
-        self.assertEqual(host.removed, ["n/clip.mp4"])
+        form = f.calls[1][2]["form"]
+        self.assertEqual((form["media_type"], form["upload_type"]), ("REELS", "resumable"))
+        up = f.calls[2][2]["headers"]
+        self.assertEqual((up["Authorization"], up["file_size"], up["offset"]), ("OAuth TOK", "1234", "0"))
 
-    def test_processing_error_still_cleans_up(self):
-        host = FakeHost()
+    def test_processing_error_is_reported(self):
+        os.environ["IG_USER_ID"] = "42"
+        self.addCleanup(os.environ.pop, "IG_USER_ID", None)
         self.fake([("POST", "/42/media", {"id": "C1"}),
+                   ("POST", "rupload", {"success": True}),
                    ("GET", "/C1", {"status_code": "ERROR", "status": "bad codec"})])
-        with self.assertRaises(PostingError):
-            Instagram(host=host, sleep=lambda s: None).publish(
-                Post(id="p", platform="instagram", file=self.video))
-        self.assertEqual(host.removed, ["n/clip.mp4"])
+        with self.assertRaises(PostingError) as e:
+            Instagram(sleep=lambda s: None).publish(Post(id="p", platform="instagram", file=self.video))
+        self.assertIn("bad codec", str(e.exception))
 
-    def test_old_token_is_refreshed(self):
-        import time
-        now = time.time()
-        config.write_tokens("instagram", {"access_token": "OLD", "user_id": "42",
-                                          "issued_at": now - 40 * 86400, "expires_at": now + 20 * 86400})
-        self.fake([("GET", "refresh_access_token", {"access_token": "NEW", "expires_in": 5184000})])
-        self.assertEqual(Instagram(host=FakeHost())._token()["access_token"], "NEW")
-        self.assertEqual(config.read_tokens("instagram")["access_token"], "NEW")
+    def test_two_accounts_need_a_choice(self):
+        self.fake([("GET", "assigned_instagram_accounts",
+                    {"data": [{"id": "1", "username": "a"}, {"id": "2", "username": "b"}]})])
+        with self.assertRaises(PostingError):
+            Instagram().user_id()
 
 
 class TikTokTest(Base):
