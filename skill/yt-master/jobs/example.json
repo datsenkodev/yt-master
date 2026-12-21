@@ -1,0 +1,28 @@
+{
+  "approved": false,
+  "posts": [
+    {
+      "id": "nf-youtube",
+      "platform": "youtube",
+      "file": "noon-flip-full.mp4",
+      "title": "Noon Flip (all parts) #shorts",
+      "caption": "Write the description here.",
+      "tags": ["shorts", "story", "animation"],
+      "privacy": "public",
+      "options": {"made_for_kids": false, "category_id": 24}
+    },
+    {
+      "id": "nf-ig-1",
+      "platform": "instagram",
+      "file": "noon-flip-part1.mp4",
+      "caption": "Write the Part 1 caption here. #story",
+      "options": {"share_to_feed": true}
+    },
+    {
+      "id": "nf-tt-1",
+      "platform": "tiktok",
+      "file": "noon-flip-part1.mp4",
+      "options": {"mode": "inbox"}
+    }
+  ]
+}

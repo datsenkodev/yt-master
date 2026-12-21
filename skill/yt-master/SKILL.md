@@ -61,6 +61,13 @@ installed (default `python3`). Use `RUN=runs/<short-name>` for each job.
 - Never print or paste the contents of `~/.config/yt-master/youtube.json`.
 - Each upload costs about 1,600 of the default 10,000 daily API units. Warn if a plan has more than five uploads.
 
+## Posting to Instagram and TikTok too
+
+`scripts/post.py` posts a job file to YouTube, Instagram and TikTok through their official APIs.
+Same rule: dry run first, `--send` only when the job says `"approved": true` and the user said yes
+in this conversation. Setup, limits and where secrets go: `POSTING.md`. Never ask for a token,
+app secret or password in chat.
+
 ## Known limits
 
 - Transcription runs on CPU. A 30-minute video can take several minutes with `base`.

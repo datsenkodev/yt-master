@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """One-time YouTube authorisation. Run this on YOUR machine, not in a shared session.
 
-    export YT_CLIENT_ID=...      # from Google Cloud: OAuth client, type "Desktop app"
-    export YT_CLIENT_SECRET=...
+    # YT_CLIENT_ID / YT_CLIENT_SECRET (Google Cloud OAuth client, type "Desktop app") in the
+    # environment or in ~/.config/yt-master/.env
     python3 auth_youtube.py
 
 Opens a browser, asks you to approve the youtube.upload scope, and saves the refresh token to
@@ -10,14 +10,17 @@ Opens a browser, asks you to approve the youtube.upload scope, and saves the ref
 """
 import http.server, json, os, secrets, sys, urllib.parse, urllib.request, webbrowser
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from posting import config  # noqa: E402  (reads ~/.config/yt-master/.env too)
+
 PORT = 8765
 REDIRECT = f"http://127.0.0.1:{PORT}/"
 SCOPE = "https://www.googleapis.com/auth/youtube.upload"
-OUT = os.path.expanduser("~/.config/yt-master/youtube.json")
+OUT = config.token_path("youtube")
 
 
 def main():
-    cid, secret = os.environ.get("YT_CLIENT_ID"), os.environ.get("YT_CLIENT_SECRET")
+    cid, secret = config.env("YT_CLIENT_ID"), config.env("YT_CLIENT_SECRET")
     if not cid or not secret:
         sys.exit("set YT_CLIENT_ID and YT_CLIENT_SECRET first")
 
@@ -53,10 +56,8 @@ def main():
     if "refresh_token" not in tok:
         sys.exit("no refresh token returned; revoke the app in your Google account and run again")
 
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8") as fh:
-        json.dump({"client_id": cid, "client_secret": secret, "refresh_token": tok["refresh_token"]}, fh)
-    os.chmod(OUT, 0o600)
+    config.write_tokens("youtube", {"client_id": cid, "client_secret": secret,
+                                    "refresh_token": tok["refresh_token"]})
     print("saved", OUT)
 
 
