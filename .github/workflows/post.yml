@@ -1,0 +1,62 @@
+# Post a job file's videos through the official APIs, from GitHub's servers instead of your PC.
+#
+# One-time: add repository secrets (Settings > Secrets and variables > Actions > New repository
+# secret): IG_ACCESS_TOKEN (and IG_USER_ID), and for YouTube YT_CLIENT_ID, YT_CLIENT_SECRET,
+# YT_REFRESH_TOKEN. Secrets are never printed and are not given to workflows from forks.
+#
+# Run: Actions tab > "Post videos" > Run workflow > type the job path, e.g.
+# skill/yt-master/posts/noon-flip/instagram.json. The job must say "approved": true.
+# Each post's remote_id and url are committed back to the job file so nothing posts twice.
+name: Post videos
+
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Job file, e.g. skill/yt-master/posts/noon-flip/instagram.json"
+        required: true
+      only:
+        description: "Only these platforms, comma separated (optional)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: post-videos
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Post
+        env:
+          JOB: ${{ inputs.job }}
+          ONLY: ${{ inputs.only }}
+          YT_MASTER_CONFIG_DIR: ${{ runner.temp }}/yt-master
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          case "$JOB" in *.json) ;; *) echo "job must be a .json file"; exit 1;; esac
+          test -f "$JOB" || { echo "no such job file: $JOB"; exit 1; }
+          args=(--job "$JOB" --send)
+          if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
+          python3 skill/yt-master/scripts/post.py "${args[@]}"
+
+      - name: Save results to the job file
+        if: always()
+        env:
+          JOB: ${{ inputs.job }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$JOB"
+          git diff --cached --quiet || { git commit -m "Record posted results for $JOB"; git push; }
