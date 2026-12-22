@@ -1,0 +1,460 @@
+{
+  "id": "noonflip1",
+  "title": "Noon Flip, Part 1",
+  "label": "FICTION",
+  "style": "reel",
+  "voice": "am_puck",
+  "speed": 1.15,
+  "hook": {
+    "part": "Part 1",
+    "line": "On this island, gravity flips every day at noon.",
+    "title": "Noon Flip",
+    "gold": [
+      "Flip"
+    ]
+  },
+  "end": "Part 2 soon",
+  "music": {
+    "mood": "curious",
+    "bpm": 96,
+    "seed": 11
+  },
+  "beats": [
+    {
+      "text": "On this island, gravity flips every day at noon.",
+      "gold": [
+        "gravity flips"
+      ],
+      "place": "island",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -4
+        ],
+        "side": 12
+      },
+      "actors": [
+        {
+          "who": "lady",
+          "at": [
+            -3,
+            4
+          ],
+          "to": [
+            -3,
+            1
+          ],
+          "move": "walk"
+        },
+        {
+          "who": "mailman",
+          "at": [
+            4,
+            -2
+          ],
+          "to": [
+            1.5,
+            -5
+          ],
+          "move": "walk"
+        },
+        {
+          "who": "kid",
+          "at": [
+            2,
+            5
+          ],
+          "to": [
+            3.5,
+            3
+          ],
+          "move": "walk"
+        },
+        {
+          "who": "hero",
+          "at": [
+            0,
+            -6
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "At one minute to noon, everyone grabs something and holds on.",
+      "gold": [
+        "holds on"
+      ],
+      "place": "island",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          0
+        ],
+        "side": -10
+      },
+      "actors": [
+        {
+          "who": "lady",
+          "at": [
+            -4.5,
+            0.55
+          ],
+          "move": "hold",
+          "face": 0
+        },
+        {
+          "who": "kid",
+          "at": [
+            -1.5,
+            2.05
+          ],
+          "move": "hold",
+          "face": 0,
+          "delay": 0.1
+        },
+        {
+          "who": "mailman",
+          "at": [
+            1.5,
+            2.05
+          ],
+          "move": "hold",
+          "face": 0
+        },
+        {
+          "who": "baker",
+          "at": [
+            4.5,
+            0.55
+          ],
+          "move": "hold",
+          "face": 0,
+          "delay": 0.15
+        },
+        {
+          "who": "grandpa",
+          "at": [
+            -6,
+            -4.45
+          ],
+          "move": "hold",
+          "face": 0
+        }
+      ]
+    },
+    {
+      "text": "For sixty seconds, the sky becomes the floor.",
+      "gold": [
+        "the sky"
+      ],
+      "place": "island",
+      "camera": {
+        "shot": "low",
+        "on": "mailman",
+        "side": 15
+      },
+      "actors": [
+        {
+          "who": "mailman",
+          "at": [
+            1.5,
+            2.05
+          ],
+          "move": "hold",
+          "face": 0,
+          "up": 0,
+          "upTo": 0.5
+        },
+        {
+          "who": "kid",
+          "at": [
+            -1.5,
+            2.05
+          ],
+          "move": "hold",
+          "face": 0,
+          "up": 0,
+          "upTo": 0.35
+        }
+      ]
+    },
+    {
+      "text": "My grandpa ties his shoes to the porch, just in case.",
+      "gold": [
+        "his shoes"
+      ],
+      "place": "island",
+      "camera": {
+        "shot": "medium",
+        "on": "grandpa",
+        "side": -15
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -6,
+            -4.45
+          ],
+          "move": "hold",
+          "face": 0
+        }
+      ]
+    },
+    {
+      "text": "I've done this every single day of my life.",
+      "place": "island",
+      "camera": {
+        "shot": "medium",
+        "on": "hero",
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "But today, I was running late.",
+      "gold": [
+        "running late"
+      ],
+      "place": "island",
+      "camera": {
+        "shot": "medium",
+        "on": "hero",
+        "side": 20
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            -6.5
+          ],
+          "to": [
+            0,
+            -2
+          ],
+          "move": "walk"
+        }
+      ]
+    },
+    {
+      "text": "Then the bell rang.",
+      "say": "Then, the bell rang!",
+      "gold": [
+        "bell"
+      ],
+      "place": "island",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -9
+        ],
+        "side": 0
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            -3
+          ],
+          "to": [
+            0,
+            -1
+          ],
+          "move": "walk"
+        }
+      ]
+    },
+    {
+      "text": "Everyone held on. Everyone, except me.",
+      "gold": [
+        "except me"
+      ],
+      "place": "island",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          0
+        ],
+        "side": 8
+      },
+      "actors": [
+        {
+          "who": "lady",
+          "at": [
+            -4.5,
+            0.55
+          ],
+          "move": "hold",
+          "face": 0
+        },
+        {
+          "who": "kid",
+          "at": [
+            -1.5,
+            2.05
+          ],
+          "move": "hold",
+          "face": 0
+        },
+        {
+          "who": "mailman",
+          "at": [
+            1.5,
+            2.05
+          ],
+          "move": "hold",
+          "face": 0
+        },
+        {
+          "who": "baker",
+          "at": [
+            4.5,
+            0.55
+          ],
+          "move": "hold",
+          "face": 0
+        },
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "float",
+          "up": 0,
+          "upTo": 1.2,
+          "delay": 0.45
+        }
+      ]
+    },
+    {
+      "text": "My feet left the ground.",
+      "place": "island",
+      "camera": {
+        "shot": "medium",
+        "on": "hero",
+        "side": -12
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "float",
+          "up": 1.2,
+          "upTo": 3,
+          "spin": 10
+        }
+      ]
+    },
+    {
+      "text": "And I kept falling, up.",
+      "say": "And I kept falling, up!",
+      "gold": [
+        "up"
+      ],
+      "place": "island",
+      "camera": {
+        "shot": "low",
+        "on": "hero",
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "float",
+          "up": 3,
+          "upTo": 9,
+          "spin": 40
+        },
+        {
+          "who": "lady",
+          "at": [
+            -4.5,
+            0.55
+          ],
+          "move": "hold",
+          "face": 0
+        }
+      ]
+    },
+    {
+      "text": "Past the roofs, past the birds, past the clouds.",
+      "place": "island",
+      "camera": {
+        "shot": "medium",
+        "on": "hero",
+        "side": 25
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "float",
+          "up": 9,
+          "upTo": 20,
+          "spin": 50
+        }
+      ]
+    },
+    {
+      "text": "And above the clouds, someone was waving at me.",
+      "gold": [
+        "waving"
+      ],
+      "place": "clouds",
+      "camera": {
+        "shot": "medium",
+        "on": "wren",
+        "side": -15
+      },
+      "actors": [
+        {
+          "who": "wren",
+          "at": [
+            0,
+            -2
+          ],
+          "move": "wave",
+          "delay": 0.2
+        },
+        {
+          "who": "hero",
+          "at": [
+            1.6,
+            -0.5
+          ],
+          "move": "float",
+          "up": 2,
+          "upTo": 0.6,
+          "spin": -20
+        }
+      ]
+    }
+  ]
+}

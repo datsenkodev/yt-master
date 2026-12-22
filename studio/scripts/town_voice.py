@@ -22,6 +22,9 @@ Story options that shape the read (all optional):
          (for example "Except... the dog." for a comic pause; captions still show "text")
   per beat "speed": pace for this beat only, times the overall pace
   per beat "pause": extra silence in seconds before this beat
+  "style": "reel" for the faster story-short look: shorter gaps between beats, and captions shown a
+         whole phrase at a time (up to REEL_CHARS letters on one line) instead of word by word
+  per beat "gold": words to show in gold in the captions (key words, numbers, a punchline)
 Afterwards the voice gets a light polish (cleaner lows, a little presence, gentle compression and a
 small room), which takes the dry, boxed-in edge off synthetic speech.
 Every piece is cut to its words only: the voice tends to add a short inhale or a breathy "huh" after
@@ -53,11 +56,50 @@ STYLE_ROW = 200  # Kokoro style for a ~200-token passage: more expressive than a
 # spoken together with the piece next to it, and the pause between them is put in afterwards (see
 # groups_of). A beat too short to join anything fails the voice step.
 MIN_PHONEMES = 10
-FADE_IN, FADE_OUT = 0.008, 0.03  # every piece fades in and out, so no cut can click
+FADE_IN, FADE_OUT = 0.02, 0.03  # every piece fades in and out, so no cut can click
 
 
-def chunks(words):
-    """Balanced caption lines of at most MAX_WORDS words."""
+REEL_CHARS = 30  # "reel" captions: one line of at most this many letters, a whole phrase at once
+REEL_PACE = {"BEAT_GAP": 0.3, "SENTENCE_PAUSE": 0.28, "DOTS_PAUSE": 0.5, "TAIL": 1.4}
+
+
+LEADS = {"and", "but", "so", "then", "is", "was", "that", "because", "or"}  # a good word to start a second line
+SMALL = {"a", "an", "the", "to", "of", "and", "or", "my", "your", "is", "was", "i"}
+
+
+def reel_lines(words):
+    """Fewest lines of at most REEL_CHARS letters; among those, the most even split that doesn't
+    leave a small word ("a", "the", "my") hanging at the end of a line."""
+    n = len(words)
+    if len(" ".join(words)) <= REEL_CHARS:
+        return [words]
+    best = None
+    def splits(i, k):
+        if k == 1:
+            yield [words[i:]]
+            return
+        for j in range(i + 1, n - k + 2):
+            for rest in splits(j, k - 1):
+                yield [words[i:j]] + rest
+    for k in range(2, n + 1):
+        for lines in splits(0, k):
+            lens = [len(" ".join(l)) for l in lines]
+            if max(lens) > REEL_CHARS and min(len(l) for l in lines) > 1:
+                continue
+            cost = max(lens) + sum(12 for l in lines[:-1] if re.sub(r"[^a-z']", "", l[-1].lower()) in SMALL)
+            cost -= sum(4 for l in lines[1:] if re.sub(r"[^a-z']", "", l[0].lower()) in LEADS)
+            if best is None or cost < best[0]:
+                best = (cost, lines)
+        if best:
+            return best[1]
+    return [[w] for w in words]
+
+
+def chunks(words, reel=False):
+    """Caption lines. Default: balanced lines of at most MAX_WORDS words (lit word by word).
+    "reel" style: a whole phrase at a time, on one line of at most REEL_CHARS letters (see reel_lines)."""
+    if reel:
+        return reel_lines(words)
     n = len(words)
     k = -(-n // MAX_WORDS)
     size = -(-n // k) if k else n
@@ -96,6 +138,74 @@ def phrase_lengths(words):
     if n:
         out.append(n)
     return out
+
+
+# Kokoro holds the last sound of every sentence for half a second or more ("hook" got 0.6 s of k,
+# "bakery" 0.65 s of y), and fills the time with a breathy "huh", a creak or an exhale: the gasps
+# after "fishing" and "the bakery". So the voice runs on a copy of the model with one change, a cap
+# on how long any single sound may last (MAX_SOUND frames of 25 ms), and every sentence is cut right
+# after its last real sound, using the model's own sound lengths. The copy is made once, next to the
+# original model (needs the `onnx` package).
+MAX_SOUND = 6  # frames of 25 ms: no sound longer than 0.15 s. Inside a sentence no sound measured over 6; a sentence's last sound got 20 to 25
+FRAME = 600  # samples per duration frame at 24 kHz
+CAPPED = "kokoro-v1.0-capped.onnx"
+
+
+def capped_model():
+    path = os.path.join(MODELS, CAPPED)
+    if os.path.exists(path):
+        return path
+    try:
+        import onnx
+        from onnx import helper, TensorProto
+    except ImportError:
+        sys.exit("The voice needs the onnx package once, to make its capped model: .venv-media/bin/pip install onnx")
+    m = onnx.load(os.path.join(MODELS, "kokoro-v1.0.onnx"))
+    g = m.graph
+    dur = "/encoder/Clip_output_0"  # the model's sound lengths, after rounding
+    idx = [i for i, n in enumerate(g.node) if dur in n.output]
+    if not idx:
+        sys.exit("Unexpected Kokoro model: no sound-length node to cap")
+    for n in g.node:
+        for i, x in enumerate(n.input):
+            if x == dur:
+                n.input[i] = "capped_dur"
+    g.input.append(helper.make_tensor_value_info("max_dur", TensorProto.FLOAT, [1]))
+    g.node.insert(idx[0] + 1, helper.make_node("Min", [dur, "max_dur"], ["capped_dur"], name="/encoder/CapDur"))
+    g.output.append(helper.make_tensor_value_info("capped_dur", TensorProto.FLOAT, None))
+    onnx.save(m, path)
+    return path
+
+
+class Voice:
+    """Kokoro with capped sound lengths; speak() returns audio cut to the sentence's own sounds."""
+
+    def __init__(self, tts):
+        import onnxruntime as ort
+        self.tts = tts
+        self.sess = ort.InferenceSession(capped_model(), providers=["CPUExecutionProvider"])
+
+    def speak(self, text, style, speed):
+        phonemes = self.tts.tokenizer.phonemize(text, "en-us")
+        tokens = self.tts.tokenizer.tokenize(phonemes)
+        audio, dur = self.sess.run(None, {
+            "tokens": np.array([[0, *tokens, 0]], dtype=np.int64),
+            "style": np.asarray(style[0], dtype=np.float32).reshape(1, -1),
+            "speed": np.array([speed], dtype=np.float32),
+            "max_dur": np.array([MAX_SOUND], dtype=np.float32),
+        })
+        audio = np.asarray(audio, dtype=np.float32).ravel()
+        dur = np.asarray(dur).ravel().astype(int)
+        # tokens are [start, sounds..., end]; the last real sound is the last one that isn't a pause mark
+        vocab = self.tts.tokenizer.vocab
+        marks = set(" .,;:!?\u2026\u2014-\"'()")
+        chars = [None] + [c for c in phonemes if c in vocab] + [None]  # one per token, like dur
+        real = [i for i, c in enumerate(chars) if c is not None and c not in marks]
+        last = real[-1] if real and len(chars) == len(dur) else len(dur) - 2
+        first = 1
+        a = max(0, dur[:first].sum() * FRAME - int(0.02 * SR))
+        b = min(len(audio), dur[: last + 1].sum() * FRAME + int(0.04 * SR))
+        return audio[a:b]
 
 
 def voice_style(tts, spec):
@@ -148,8 +258,8 @@ def words_only(x):
 def fade(x, a=FADE_IN, b=FADE_OUT):
     x = x.copy()
     na, nb = min(int(a * SR), len(x) // 2), min(int(b * SR), len(x) // 2)
-    if na:
-        x[:na] *= np.linspace(0, 1, na, dtype=np.float32)
+    if na:  # raised-cosine: starts very gently, so a word that begins on a loud vowel can't click
+        x[:na] *= (0.5 - 0.5 * np.cos(np.linspace(0, np.pi, na))).astype(np.float32)
     if nb:
         x[-nb:] *= np.linspace(1, 0, nb, dtype=np.float32)
     return x
@@ -330,18 +440,33 @@ def main():
     uk = british_words(story)
     if uk:
         sys.exit(f"{sid}: British English ({', '.join(uk)}). The channel is for a US audience; run: npm run story -- fix {sid}")
+    global BEAT_GAP, SENTENCE_PAUSE, DOTS_PAUSE, TAIL
+    reel = story.get("style") == "reel"
+    if reel:
+        BEAT_GAP, SENTENCE_PAUSE, DOTS_PAUSE, TAIL = (REEL_PACE[k] for k in ("BEAT_GAP", "SENTENCE_PAUSE", "DOTS_PAUSE", "TAIL"))
     voice = story.get("voice", "am_puck")
     speed = float(story.get("speed", 1.0))
     out_dir = os.path.join(STUDIO, "public", "town", sid)
     os.makedirs(out_dir, exist_ok=True)
 
     tts = Kokoro(os.path.join(MODELS, "kokoro-v1.0.onnx"), os.path.join(MODELS, "voices-v1.0.bin"))
+    voice_model = Voice(tts)
     style = voice_style(tts, voice)
     track = [np.zeros(int(LEAD_IN * SR), dtype=np.float32)]
     t = LEAD_IN
     beats, words, chunk_id, problems = [], [], 0, []
     for bi, beat in enumerate(story["beats"]):
         shown = tokens(beat["text"])
+        # Gold words: each entry is a word or a few words in a row ("fishing hook"), marked where they appear together.
+        gold_at = set()
+        bw = [bare(w) for w in shown]
+        for g in beat.get("gold", []):
+            gw = [bare(w) for w in g.split()]
+            hits = [i for i in range(len(bw) - len(gw) + 1) if bw[i:i + len(gw)] == gw]
+            if not hits:
+                sys.exit(f'beat {bi + 1}: gold "{g}" is not in the text')
+            for i in hits:
+                gold_at.update(range(i, i + len(gw)))
         said = tokens(beat.get("say", beat["text"]))
         if [bare(w) for w in shown] != [bare(w) for w in said]:
             sys.exit(f"beat {bi + 1}: \"say\" must have the same words as \"text\", only punctuation may differ")
@@ -356,9 +481,7 @@ def main():
         spoken = []
         for group in groups_of(tts, sentences(said)):
             text = spoken_text(group)
-            audio, rate = tts.create(text, voice=style, speed=pace, lang="en-us")
-            assert rate == SR, rate
-            audio = trim(audio.astype(np.float32))
+            audio = trim(voice_model.speak(text, style, pace))
             n = phoneme_count(tts, text)
             if n < MIN_PHONEMES:
                 problems.append(f'beat {bi + 1}: "{text}" is too short for the voice to say cleanly ({n} sounds, '
@@ -388,10 +511,13 @@ def main():
                     cursor += wd
                 # Caption lines never cross a phrase boundary.
                 i = 0
-                for line in chunks(ph_shown):
+                for line in chunks(ph_shown, reel):
                     for _ in line:
                         s0, s1, w = spans[i]
-                        words.append({"start": round(s0, 3), "end": round(s1, 3), "word": w, "chunk": chunk_id})
+                        entry = {"start": round(s0, 3), "end": round(s1, 3), "word": w, "chunk": chunk_id}
+                        if k + j + i in gold_at:
+                            entry["gold"] = True
+                        words.append(entry)
                         i += 1
                     chunk_id += 1
                 j += n

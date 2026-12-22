@@ -5,9 +5,20 @@ import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import library from "./library.json";
 import type { Beat, CastMember, TownStory, TownTiming, Vec2 } from "./types";
-import { poseAt, positionAt } from "./motion";
+import { heightAt, poseAt, positionAt } from "./motion";
 import { Actor, eyeHeight } from "./Character";
-import { PLACES } from "./Places";
+import { PLACES as TOWN_PLACES } from "./Places";
+import { CloudVillage, CLOUD_SKY, Island, ISLAND_SKY } from "./Sky";
+
+const PLACES: Record<string, React.FC> = { ...TOWN_PLACES, island: Island, clouds: CloudVillage };
+const PLACE_SKY: Record<string, string> = { island: ISLAND_SKY, clouds: CLOUD_SKY };
+// Light for a beat's "sky": background/fog color, sky light, sun (or moon) strength and color.
+const LIGHT = {
+  day: { bg: "", hemi: 1.1, amb: 0.35, sun: 2.2, sunColor: "#ffffff" },
+  dusk: { bg: "#f5a37a", hemi: 0.8, amb: 0.3, sun: 1.6, sunColor: "#ffc89a" },
+  night: { bg: "#1c2452", hemi: 0.45, amb: 0.25, sun: 0.9, sunColor: "#a9bfff" },
+} as const;
+import { Hook, ReelCaptions, REEL_FONT } from "./ReelText";
 
 const CAST = library.cast as Record<string, CastMember>;
 const SKY = "#8fd0ff";
@@ -28,6 +39,7 @@ function cameraFor(beat: Beat, p: number) {
   const cam = beat.camera;
   let target: Vec2 = [0, 0];
   let height = 2.1;
+  let lift = 0; // how high the followed actor floats
   if (Array.isArray(cam.on)) target = cam.on;
   else {
     const cue = beat.actors.find((a) => a.who === cam.on) ?? beat.actors[0];
@@ -38,6 +50,7 @@ function cameraFor(beat: Beat, p: number) {
         target = [ps.reduce((s, q) => s + q[0], 0) / ps.length, ps.reduce((s, q) => s + q[1], 0) / ps.length];
       } else target = positionAt(cue, p);
       height = eyeHeight(CAST[cue.who]);
+      lift = cam.on || cam.shot !== "wide" ? heightAt(cue, p) : 0;
     }
   }
   let def = SHOTS[cam.shot] ?? SHOTS.medium;
@@ -52,8 +65,10 @@ function cameraFor(beat: Beat, p: number) {
   const scale = cam.shot === "wide" || cam.shot === "overhead" ? 1 : Math.max(0.75, height / 2.1);
   const dist = def.dist * scale * (1 - 0.06 * p); // slow drift in keeps every shot alive
   const side = ((cam.side ?? 0) * Math.PI) / 180;
-  const pos = new THREE.Vector3(target[0] + Math.sin(side) * dist, Math.max(0.25, def.h * scale), target[1] + Math.cos(side) * dist);
-  const look = new THREE.Vector3(target[0], height * def.look, target[1]);
+  // A floating actor: the camera rises with them, except a low shot, which stays down and looks up.
+  const camLift = cam.shot === "low" ? 0 : lift;
+  const pos = new THREE.Vector3(target[0] + Math.sin(side) * dist, Math.max(0.25, def.h * scale) + camLift, target[1] + Math.cos(side) * dist);
+  const look = new THREE.Vector3(target[0], height * def.look + lift, target[1]);
   return { pos, look };
 }
 
@@ -97,16 +112,19 @@ const Shot: React.FC<{ beat: Beat; p: number; dur: number }> = ({ beat, p, dur }
     l.shadow.needsUpdate = true;
   });
   const Place = PLACES[beat.place] ?? PLACES.street;
+  const lit = LIGHT[beat.sky ?? "day"];
+  const sky = lit.bg || PLACE_SKY[beat.place] || SKY;
   return (
     <>
-      <color attach="background" args={[SKY]} />
-      <fog attach="fog" args={[SKY, 45, 140]} />
-      <hemisphereLight args={["#dff1ff", "#7aa05a", 1.1]} />
-      <ambientLight intensity={0.35} />
+      <color attach="background" args={[sky]} />
+      <fog attach="fog" args={[sky, 45, 140]} />
+      <hemisphereLight args={["#dff1ff", "#7aa05a", lit.hemi]} />
+      <ambientLight intensity={lit.amb} />
       <directionalLight
         ref={light}
         position={[sun.x + 14, 24, sun.z + 10]}
-        intensity={2.2}
+        intensity={lit.sun}
+        color={lit.sunColor}
         castShadow
         shadow-mapSize={[4096, 4096]}
         shadow-camera-left={-reach}
@@ -208,19 +226,31 @@ export const TownVideo: React.FC<TownVideoProps> = ({ story, timing }) => {
   const beat = story.beats[Math.min(i, story.beats.length - 1)];
   const dur = Math.max(0.1, span.end - span.start);
   const p = Math.min(1, Math.max(0, (t - span.start) / dur));
+  const reel = story.style === "reel";
   return (
-    <AbsoluteFill style={{ background: SKY }}>
+    <AbsoluteFill style={{ background: PLACE_SKY[beat.place] ?? SKY }}>
       <ThreeCanvas width={width} height={height} shadows camera={{ fov: 50, near: 0.3, far: 300 }} gl={{ antialias: true }}>
         <Shot beat={beat} p={p} dur={dur} />
       </ThreeCanvas>
-      {beat.title && <Title text={beat.title} local={t - span.start} />}
-      <Captions timing={timing} t={t} />
+      {reel ? (
+        <>
+          {story.hook && i === 0 && <Hook {...story.hook} local={t - span.start} end={dur} />}
+          {story.end && i === timing.beats.length - 1 && <Hook line="" title={story.end} local={t - span.start} end={dur + 1} />}
+          <ReelCaptions timing={timing} t={t} word={story.captions === "word"} />
+        </>
+      ) : (
+        <>
+          {beat.title && <Title text={beat.title} local={t - span.start} />}
+          <Captions timing={timing} t={t} />
+        </>
+      )}
       {story.label && (
-        <div style={{ position: "absolute", top: 70, left: 70, fontFamily: FONT, fontSize: 30, color: "#fff", opacity: 0.6, letterSpacing: 3 }}>
+        <div style={{ position: "absolute", top: 70, left: 70, fontFamily: reel ? REEL_FONT : FONT, fontWeight: reel ? 800 : undefined, fontSize: 30, color: "#fff", opacity: 0.6, letterSpacing: 3 }}>
           {story.label}
         </div>
       )}
-      <Audio src={staticFile(`town/${story.id}/voice.wav`)} />
+      {/* With music (scripts/make_music.py + mix_audio.py) the video plays the finished mix; otherwise the voice alone. */}
+      <Audio src={staticFile(`town/${story.id}/${story.music ? "mix" : "voice"}.wav`)} />
     </AbsoluteFill>
   );
 };

@@ -81,7 +81,11 @@ On Windows the Python path is `..\.venv-media\Scripts\python`. The video goes to
   inhale or a breathy "huh"; the voice step keeps only the words of each line (found by their vowels,
   with the consonants that belong to them) and cuts the rest, using the same rule as the check. The voice never says a very short piece (like "Except...") on its own,
   because Kokoro garbles it ("Except-uh"); it says it together with the next piece and puts the pause
-  in afterwards. A beat with only a word or two fails the voice step: give it a few more words.
+  in afterwards. Kokoro also holds the last sound of every sentence for half a second (four times
+  longer than any other sound) and fills it with a gasp, a creak or an exhale. The voice step runs on a
+  copy of the model with a cap on how long one sound may last (`models/kokoro-v1.0-capped.onnx`, made
+  automatically the first time; needs `pip install onnx` in `.venv-media`) and cuts each sentence right
+  after its last sound. A beat with only a word or two fails the voice step: give it a few more words.
 
 ### Write a new story
 
@@ -116,6 +120,38 @@ uses for long passages, which has more rise and fall than its default for short 
   `"Except... the dog."` adds a comic pause; captions still show `text`.
 - Per beat, `"speed"` (0.75 to 1.25) and `"pause"` (seconds of silence before the beat).
 
+### Story-short look ("reel" style): phrase captions, gold key words, music under the voice
+
+Set `"style": "reel"` in a story (see `src/town/stories/reel1.json`) for the look of popular story shorts:
+
+- Captions show a whole phrase at once (up to 30 letters on one line, broken at natural places),
+  low on the screen, white with a dark edge, in Noto Sans Black (bundled in `public/fonts/`, free
+  under the SIL Open Font License). Per beat, `"gold": ["bakery", "nothing at all"]` turns key words,
+  numbers or a punchline gold.
+- `"captions": "word"` shows one word at a time instead, big and bright yellow-green with a black edge
+  (the other common story-short look). Word timing is estimated from the voice, not recognized, so
+  a word can land a little early or late.
+- `"hook": {"line": "In this town, ...", "title": "The Empty Loaf", "gold": ["Empty"]}` puts a title
+  card at the top of the first shot.
+- Shorter gaps between beats, so the cuts come every two or three seconds.
+- `"music": {"mood": "hopeful"}` (or `curious`, `sad`; optional `bpm`, `seed`) adds background
+  music made in code by `scripts/make_music.py`: piano, pad, bass and light drums, all synthesized,
+  so there is nothing to license and it is safe for monetized videos. `"music": {"file": "track.mp3"}`
+  uses your own track from `public/music/` instead (only with a license that allows monetized
+  YouTube videos, for example the YouTube Audio Library's "no attribution required" tracks).
+- `scripts/mix_audio.py` keeps the music about 20 dB under the voice while the narrator speaks, lets
+  it rise 8 dB in pauses, and brings the mix to about -14 LUFS (YouTube's level, loud enough for a phone
+  speaker) with a peak limiter. It fails if the music ever gets too close to the voice. The render then
+  checks the video's sound: it fails if there is no audio track, the audio isn't AAC, it is too quiet
+  to hear, or it clips or clicks.
+
+```
+../.venv-media/bin/python scripts/town_voice.py reel1
+../.venv-media/bin/python scripts/make_music.py reel1
+../.venv-media/bin/python scripts/mix_audio.py reel1
+npm run render -- reel1
+```
+
 ### Where things live
 
 | File | What it holds |
@@ -128,6 +164,9 @@ uses for long passages, which has more rise and fall than its default for short 
 | `scripts/town_voice.py` | Voice-over (Kokoro) and word timing. Captions use the story text, so they are always spelled right. |
 | `scripts/write_story.mjs` | Story prompt, Gemini writer and checker. |
 | `scripts/check_flicker.py` | Flicker check that runs after every render. |
+| `src/town/ReelText.tsx` | "reel" style captions and title card. |
+| `scripts/make_music.py` | Background music made in code (no license needed). |
+| `scripts/mix_audio.py` | Voice and music mix with ducking, and its check. |
 | `scripts/check_audio.py` | Sound check (clipping, clicks, dropouts, breaths or gasps between phrases) after every voice-over and render. |
 
 Characters and the town are original. Don't add other games' or shows' names, logos or characters.

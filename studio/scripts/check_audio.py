@@ -3,8 +3,10 @@
 
     ../.venv-media/bin/python scripts/check_audio.py public/town/town1/voice.wav
     ../.venv-media/bin/python scripts/check_audio.py out/town1.mp4
+    ../.venv-media/bin/python scripts/check_audio.py out/reel1.mp4 --music   (a video with a music bed)
 
-Exits 1 and says where (in seconds) when it finds any of these:
+Exits 1 when a video has no audio track, isn't AAC, or is too quiet to hear (QUIET_DB), and says
+where (in seconds) when it finds any of these:
   - clipping: samples at full scale, which crackle;
   - hard starts or stops: sound jumping in or out of silence with no fade, which clicks;
   - dropouts: a few milliseconds of dead silence in the middle of speech;
@@ -39,7 +41,9 @@ def load(path):
         if sr != SR:
             x = np.interp(np.arange(0, len(x), sr / SR), np.arange(len(x)), x)
         return x.astype(np.float64)
-    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-vn", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
+    # Average the channels. ffmpeg's own stereo-to-mono ("-ac 1") adds them at -3 dB each, which
+    # lifts a stereo mix with music 3 dB and reads as clipping that isn't there.
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-vn", "-af", "pan=mono|c0=0.5*c0+0.5*c1", "-ar", str(SR), "-f", "f32le", "-"],
                          capture_output=True, check=True).stdout
     return np.frombuffer(raw, dtype=np.float32).astype(np.float64)
 
@@ -77,6 +81,31 @@ def frame_levels(x):
     return db, zcr
 
 
+CORE = 24  # the body of a word is at most this far below the voice; quieter sound after the last one is a tail
+BURST_ZCR = 2000  # a final t, k or p releases as a short burst of noise (very many zero crossings)
+TAIL_NOISE = 44  # check: hiss after a phrase (breath, "huh") louder than this below the voice is a gasp
+TAIL_ZCR = 1000
+
+
+def phrase_end(db, zcr, ref, s, e, release=RELEASE):
+    """Frame where a phrase really ends. The sound blob of the last word often runs on into a breathy
+    "huh", a creaky "uh" or an exhale that never drops far enough to split it off (the "fishing",
+    "hook" and "bakery" gasps). So the word ends at its last loud frame (CORE dB below the voice), plus
+    a final consonant burst (t, k, p) if one follows right away; whatever follows is not the word.
+    `release` beyond RELEASE adds slack frames (the check allows for the room and codec smear)."""
+    loud = np.where(db[s:e] >= ref - CORE)[0]
+    end = s + (loud[-1] + 1 if len(loud) else e - s)
+    k = end
+    while k < min(len(db), end + NEAR) and db[k] < ref - CORE:
+        k += 1
+    if k < len(db) and k < end + NEAR and zcr[k] >= BURST_ZCR:
+        j = k
+        while j < min(len(db), k + 8) and db[j] >= ref - CORE:
+            j += 1
+        end = j
+    return min(len(db), end + max(0, release - RELEASE) + 2)
+
+
 def words_and_breaths(x, release=RELEASE, shortest=3):
     """Spans (start, end) in samples of the words in x, and of the breaths and gasps between and around them."""
     db, zcr = frame_levels(x)
@@ -97,20 +126,19 @@ def words_and_breaths(x, release=RELEASE, shortest=3):
     keep = np.zeros(len(db), dtype=bool)
     words = []
     for s, e in phrases:
-        s0, e0 = s, e
-        for a, b in blobs:  # a consonant after the phrase
-            if a >= e0 and a - e <= NEAR and a < e0 + 2 * release:
-                e = min(b, max(e, a + release))
+        s0 = s
+        e = phrase_end(db, zcr, ref, s, e, release)
         for a, b in reversed(blobs):  # a consonant leading into it
             if b <= s0 and s - b <= NEAR and b > s0 - 2 * ONSET:
                 s = max(a, min(s, b - ONSET))
         keep[s:e] = True
         words.append((s * HOP, e * HOP))
-    breaths = [(a * HOP, b * HOP) for a, b in runs(sound & ~keep) if b - a >= shortest]
+    hiss = (db > ref - TAIL_NOISE) & (zcr > TAIL_ZCR)
+    breaths = [(a * HOP, b * HOP) for a, b in runs((sound | hiss) & ~keep) if b - a >= shortest]
     return words, breaths
 
 
-def problems(x):
+def problems(x, music=False):
     found = []
     t = lambda i: round(float(i) / SR, 2)
 
@@ -140,6 +168,11 @@ def problems(x):
     if edges:
         found.append(("hard start or stop (click)", edges[:8]))
 
+    if music:
+        # A video with a music bed: the voice track itself was checked for dropouts and breaths when it
+        # was made (town_voice.py), and the music fills every pause, so only clipping and clicks apply here.
+        return found
+
     dead = np.abs(x) < DEAD
     gaps = []
     for a, b in runs(dead):
@@ -160,10 +193,31 @@ def problems(x):
     return found
 
 
+QUIET_DB = -30.0  # a finished video whose sound is quieter than this on average is as good as silent
+
+
+def has_audio_stream(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_name",
+                          "-of", "csv=p=0", path], capture_output=True, text=True).stdout.split()
+    return out
+
+
 def main():
-    path = sys.argv[1]
+    path = next(a for a in sys.argv[1:] if not a.startswith("--"))
+    if not path.lower().endswith(".wav"):
+        codecs = has_audio_stream(path)
+        if not codecs:
+            print(f"{path}: NO SOUND: the video has no audio track")
+            sys.exit(1)
+        if codecs[0] != "aac":
+            print(f"{path}: the audio is {codecs[0]}, not AAC; phones and YouTube expect AAC")
+            sys.exit(1)
     x = load(path)
-    found = problems(x)
+    level = 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-12) if len(x) else -120.0
+    if level < QUIET_DB:
+        print(f"{path}: NO SOUND: the audio averages {level:.1f} dBFS, too quiet to hear (needs at least {QUIET_DB})")
+        sys.exit(1)
+    found = problems(x, music="--music" in sys.argv)
     if not found:
         print(f"{path}: sound OK")
         return

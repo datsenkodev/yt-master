@@ -66,7 +66,9 @@ if (still !== undefined) {
       console.error("FLICKER: look at the pictures in out/flicker/, fix the scene, and render again.");
       process.exit(1);
     }
-    const sound = spawnSync(python, [path.resolve("scripts/check_audio.py"), out], { stdio: "inherit" });
+    // A story with a music bed: the voice was checked on its own when it was made; check the mix for clipping and clicks.
+    const withMusic = fs.existsSync(path.resolve("public", "town", id, "mix.wav"));
+    const sound = spawnSync(python, [path.resolve("scripts/check_audio.py"), out, ...(withMusic ? ["--music"] : [])], { stdio: "inherit" });
     if (sound.error || sound.status !== 0) {
       console.error("SOUND: the video's audio has a fault (see above). Remake the voice and render again.");
       process.exit(1);

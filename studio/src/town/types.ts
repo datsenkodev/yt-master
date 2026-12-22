@@ -2,7 +2,7 @@ export type Vec2 = [number, number]; // ground position: x (left/right), z (towa
 
 export type MoveName =
   | "idle" | "walk" | "walkBack" | "run" | "cheer" | "wave" | "shrug"
-  | "stare" | "turn" | "turnWalk" | "bump";
+  | "stare" | "turn" | "turnWalk" | "bump" | "hold" | "float";
 
 export type ShotName = "wide" | "medium" | "close" | "push" | "track" | "low" | "overhead";
 
@@ -15,6 +15,9 @@ export type ActorCue = {
   faceTo?: number; // turn: yaw at the end
   look?: string; // another actor id to turn the head towards
   delay?: number; // 0..1 of the beat before the move starts
+  up?: number; // height above the ground in meters at the start (floating)
+  upTo?: number; // height at the end of the beat (rising or falling)
+  spin?: number; // "float": degrees the body slowly tumbles over the beat
 };
 
 export type Beat = {
@@ -26,12 +29,21 @@ export type Beat = {
   say?: string; // same words as text, punctuation changed to direct the voice ("Except... the dog.")
   speed?: number; // voice pace for this beat, times the story's speed
   pause?: number; // extra silence in seconds before this beat
+  gold?: string[]; // "reel" style: words (or a few words in a row) shown in gold in the captions
+  sky?: "day" | "dusk" | "night"; // light for this beat (default day)
 };
 
 export type TownStory = {
   id: string;
   title: string;
   label?: string;
+  // "reel": the story-short look. Captions a whole phrase at a time with gold key words, a title card
+  // (hook) at the top of the first shot, faster pacing, and music under the voice.
+  style?: "reel";
+  captions?: "phrase" | "word"; // "reel" captions: a phrase at a time (default) or one word at a time in bright yellow
+  hook?: { line: string; title: string; gold?: string[]; part?: string };
+  end?: string; // "reel" style: a card at the top of the last shot, like "Part 2 soon"
+  music?: { mood?: "hopeful" | "curious" | "sad"; bpm?: number; seed?: number; file?: string };
   voice?: string;
   speed?: number;
   beats: Beat[];
@@ -41,7 +53,7 @@ export type TownTiming = {
   fps: number;
   duration: number;
   beats: { start: number; end: number }[];
-  words: { start: number; end: number; word: string; chunk: number }[];
+  words: { start: number; end: number; word: string; chunk: number; gold?: boolean }[];
 };
 
 export type CastMember = {

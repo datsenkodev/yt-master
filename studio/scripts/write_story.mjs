@@ -81,7 +81,8 @@ export function checkStory(s, timing) {
   }
   if (!/^[a-z0-9-]+$/.test(s.id ?? "")) errors.push("id must be lowercase letters, digits or dashes");
   if (!Array.isArray(s.beats) || s.beats.length < 3) return [...errors, "beats must be a list of at least 3"];
-  if (!/^in this town/i.test(s.beats[0].text ?? "")) errors.push('beat 1 must start with "In this town"');
+  // "In this town" stories open on their rule; a series part with a hook card can open any way.
+  if (!s.hook && !/^in this town/i.test(s.beats[0].text ?? "")) errors.push('beat 1 must start with "In this town"');
   let words = 0;
   const inBounds = (place, [x, z]) => {
     const b = LIB.places[place]?.bounds;

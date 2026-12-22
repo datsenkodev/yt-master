@@ -1,0 +1,388 @@
+{
+  "id": "noonflip2",
+  "title": "Noon Flip, Part 2",
+  "label": "FICTION",
+  "style": "reel",
+  "voice": "am_puck",
+  "speed": 1.15,
+  "hook": {
+    "part": "Part 2",
+    "line": "I fell up into the sky. Then someone waved.",
+    "title": "The Village Above",
+    "gold": [
+      "Above"
+    ]
+  },
+  "end": "Part 3 soon",
+  "music": {
+    "mood": "curious",
+    "bpm": 96,
+    "seed": 12
+  },
+  "beats": [
+    {
+      "text": "I fell up through the clouds and landed in a village.",
+      "gold": [
+        "village"
+      ],
+      "place": "clouds",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -2
+        ],
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "float",
+          "up": 3.5,
+          "upTo": 0
+        },
+        {
+          "who": "wren",
+          "at": [
+            -2,
+            -3
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "Houses made of cloud. Streets made of fog.",
+      "place": "clouds",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -5
+        ],
+        "side": -14
+      },
+      "actors": [
+        {
+          "who": "wren",
+          "at": [
+            -3,
+            -6
+          ],
+          "to": [
+            -1,
+            -3
+          ],
+          "move": "walk"
+        },
+        {
+          "who": "hero",
+          "at": [
+            2,
+            -1
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "The girl who waved at me was named Wren.",
+      "gold": [
+        "Wren"
+      ],
+      "place": "clouds",
+      "camera": {
+        "shot": "medium",
+        "on": "wren",
+        "side": 12
+      },
+      "actors": [
+        {
+          "who": "wren",
+          "at": [
+            -1,
+            -2
+          ],
+          "move": "wave"
+        },
+        {
+          "who": "hero",
+          "at": [
+            1.4,
+            -0.6
+          ],
+          "move": "idle",
+          "look": "wren"
+        }
+      ]
+    },
+    {
+      "text": "She said I was the first one to fall this high in years.",
+      "gold": [
+        "in years"
+      ],
+      "place": "clouds",
+      "camera": {
+        "shot": "medium",
+        "on": "hero",
+        "side": -18
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            1.4,
+            -0.6
+          ],
+          "move": "stare",
+          "look": "wren"
+        },
+        {
+          "who": "wren",
+          "at": [
+            -0.6,
+            -1.8
+          ],
+          "move": "idle",
+          "look": "hero"
+        }
+      ]
+    },
+    {
+      "text": "Then she showed me the others.",
+      "place": "clouds",
+      "camera": {
+        "shot": "track",
+        "on": "wren",
+        "side": 15
+      },
+      "actors": [
+        {
+          "who": "wren",
+          "at": [
+            -1,
+            -2
+          ],
+          "to": [
+            -1,
+            -5.5
+          ],
+          "move": "walk"
+        },
+        {
+          "who": "hero",
+          "at": [
+            1,
+            -1
+          ],
+          "to": [
+            1,
+            -4.5
+          ],
+          "move": "walk",
+          "delay": 0.1
+        }
+      ]
+    },
+    {
+      "text": "A baker, a mailman, a whole family.",
+      "place": "clouds",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -4
+        ],
+        "side": 0
+      },
+      "actors": [
+        {
+          "who": "baker",
+          "at": [
+            -3.5,
+            -5
+          ],
+          "move": "wave"
+        },
+        {
+          "who": "mailman",
+          "at": [
+            3.5,
+            -5.5
+          ],
+          "move": "wave",
+          "delay": 0.2
+        },
+        {
+          "who": "lady",
+          "at": [
+            -1.5,
+            -6.5
+          ],
+          "move": "idle"
+        },
+        {
+          "who": "kid",
+          "at": [
+            1.5,
+            -6.5
+          ],
+          "move": "cheer"
+        }
+      ]
+    },
+    {
+      "text": "Every single one of them came from my island.",
+      "gold": [
+        "my island"
+      ],
+      "place": "clouds",
+      "camera": {
+        "shot": "medium",
+        "on": "hero",
+        "side": 20
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0.5,
+            -2
+          ],
+          "move": "stare"
+        },
+        {
+          "who": "mailman",
+          "at": [
+            3.2,
+            -4.5
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "They all missed the noon bell, a long time ago.",
+      "place": "clouds",
+      "camera": {
+        "shot": "medium",
+        "on": "mailman",
+        "side": -10
+      },
+      "actors": [
+        {
+          "who": "mailman",
+          "at": [
+            3.2,
+            -4.5
+          ],
+          "move": "shrug",
+          "delay": 0.3
+        }
+      ]
+    },
+    {
+      "text": "And none of them ever went back.",
+      "gold": [
+        "ever went back"
+      ],
+      "place": "clouds",
+      "camera": {
+        "shot": "close",
+        "on": "lady",
+        "side": 8
+      },
+      "actors": [
+        {
+          "who": "lady",
+          "at": [
+            -1.5,
+            -6.5
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "\"Gravity flips back at midnight,\" Wren said.",
+      "gold": [
+        "midnight"
+      ],
+      "sky": "dusk",
+      "place": "clouds",
+      "camera": {
+        "shot": "medium",
+        "on": "wren",
+        "side": -20
+      },
+      "actors": [
+        {
+          "who": "wren",
+          "at": [
+            -0.8,
+            -3
+          ],
+          "move": "idle",
+          "face": 0
+        },
+        {
+          "who": "hero",
+          "at": [
+            0.9,
+            -1.8
+          ],
+          "move": "idle",
+          "look": "wren"
+        }
+      ]
+    },
+    {
+      "text": "\"If you're not at the edge by then,\"",
+      "say": "\"If you're not at the edge by then...\"",
+      "sky": "dusk",
+      "place": "clouds",
+      "camera": {
+        "shot": "close",
+        "on": "wren",
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "wren",
+          "at": [
+            -0.8,
+            -3
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "\"you stay up here, forever.\"",
+      "gold": [
+        "forever"
+      ],
+      "sky": "dusk",
+      "place": "clouds",
+      "camera": {
+        "shot": "push",
+        "on": "hero",
+        "side": -12
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0.9,
+            -1.8
+          ],
+          "move": "stare"
+        }
+      ]
+    }
+  ]
+}
