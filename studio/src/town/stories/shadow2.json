@@ -153,12 +153,11 @@
             -1,
             0
           ],
-          "move": "turnWalk",
+          "move": "walk",
           "to": [
             -1,
             -4
           ],
-          "face": 0,
           "noShadow": true
         }
       ]
