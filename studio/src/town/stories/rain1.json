@@ -1,0 +1,421 @@
+{
+  "id": "rain1",
+  "title": "Rewind Rain, Part 1",
+  "label": "FICTION",
+  "style": "reel",
+  "voice": "am_puck",
+  "speed": 1.15,
+  "hook": {
+    "part": "Part 1",
+    "line": "When it rains here, time runs backward for an hour.",
+    "title": "Rewind Rain",
+    "gold": [
+      "Rewind"
+    ]
+  },
+  "end": "Part 2 soon",
+  "music": {
+    "mood": "curious",
+    "bpm": 94,
+    "seed": 31
+  },
+  "beats": [
+    {
+      "text": "In this town, when it rains, time runs backward for one hour.",
+      "gold": [
+        "backward"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -4
+        ],
+        "side": 10
+      },
+      "sky": "rain",
+      "rain": "up",
+      "actors": [
+        {
+          "who": "lady",
+          "at": [
+            -3.5,
+            -3
+          ],
+          "move": "walkBack",
+          "to": [
+            -3.5,
+            -0.5
+          ]
+        },
+        {
+          "who": "mailman",
+          "at": [
+            3.5,
+            -5
+          ],
+          "move": "walkBack",
+          "to": [
+            3.5,
+            -2.5
+          ]
+        },
+        {
+          "who": "dog",
+          "at": [
+            0,
+            -1
+          ],
+          "move": "walkBack",
+          "to": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "text": "So when the first drop falls, everyone runs inside.",
+      "gold": [
+        "everyone runs inside"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -3
+        ],
+        "side": -12
+      },
+      "sky": "rain",
+      "rain": "down",
+      "actors": [
+        {
+          "who": "lady",
+          "at": [
+            -3,
+            -1
+          ],
+          "move": "walk",
+          "to": [
+            -5.5,
+            -1
+          ]
+        },
+        {
+          "who": "baker",
+          "at": [
+            3,
+            0
+          ],
+          "move": "walk",
+          "to": [
+            5.5,
+            0
+          ]
+        },
+        {
+          "who": "kid",
+          "at": [
+            0,
+            1
+          ],
+          "move": "walk",
+          "to": [
+            -3.5,
+            1.5
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Doors lock. Curtains close. Nobody looks outside.",
+      "gold": [
+        "Nobody looks"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -6
+        ],
+        "side": 0
+      },
+      "sky": "rain",
+      "rain": "down",
+      "actors": [
+        {
+          "who": "dog",
+          "at": [
+            4.5,
+            -8
+          ],
+          "move": "idle",
+          "face": -60
+        }
+      ]
+    },
+    {
+      "text": "My grandpa says the rain doesn't like being watched.",
+      "gold": [
+        "being watched"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "grandpa",
+        "side": -15
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -3.5,
+            0
+          ],
+          "move": "idle",
+          "face": 20
+        }
+      ]
+    },
+    {
+      "text": "This morning, the sky was perfectly clear. So I went for a walk.",
+      "gold": [
+        "perfectly clear"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "track",
+        "on": "hero",
+        "side": 180
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            4
+          ],
+          "move": "walk",
+          "to": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Halfway down Main Street, a drop hit my nose.",
+      "gold": [
+        "a drop"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "close",
+        "on": "hero",
+        "side": 10
+      },
+      "sky": "rain",
+      "rain": "down",
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "stare"
+        }
+      ]
+    },
+    {
+      "text": "Every door was already shut.",
+      "gold": [
+        "already shut"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -6
+        ],
+        "side": 15
+      },
+      "sky": "rain",
+      "rain": "down",
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "turn",
+          "face": 0,
+          "faceTo": 80
+        }
+      ]
+    },
+    {
+      "text": "Then the rain started falling up.",
+      "say": "Then, the rain started falling... up.",
+      "gold": [
+        "falling up"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "low",
+        "on": "hero",
+        "side": -15
+      },
+      "sky": "rain",
+      "rain": "up",
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "stare",
+          "face": 80
+        }
+      ]
+    },
+    {
+      "text": "The dog trotted right past me, backward.",
+      "gold": [
+        "backward"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "dog",
+        "side": 20
+      },
+      "sky": "rain",
+      "rain": "up",
+      "actors": [
+        {
+          "who": "dog",
+          "at": [
+            2,
+            2
+          ],
+          "move": "walkBack",
+          "to": [
+            2,
+            -1
+          ]
+        },
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "idle",
+          "look": "dog"
+        }
+      ]
+    },
+    {
+      "text": "Then someone came walking backward down the street, toward me.",
+      "gold": [
+        "toward me"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -5
+        ],
+        "side": 0
+      },
+      "sky": "rain",
+      "rain": "up",
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "idle",
+          "face": 180
+        },
+        {
+          "who": "past",
+          "at": [
+            0,
+            -10
+          ],
+          "move": "walkBack",
+          "to": [
+            0,
+            -6.5
+          ]
+        }
+      ]
+    },
+    {
+      "text": "It was me. From one hour ago.",
+      "say": "It was me... From one hour ago.",
+      "gold": [
+        "me"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "close",
+        "on": "past",
+        "side": 180
+      },
+      "sky": "rain",
+      "rain": "up",
+      "actors": [
+        {
+          "who": "past",
+          "at": [
+            0,
+            -6.5
+          ],
+          "move": "walkBack",
+          "to": [
+            0,
+            -5.8
+          ]
+        }
+      ]
+    },
+    {
+      "text": "What happens if he sees me?",
+      "gold": [
+        "sees me"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "push",
+        "on": "hero",
+        "side": 15
+      },
+      "sky": "rain",
+      "rain": "up",
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "stare",
+          "face": 150
+        }
+      ]
+    }
+  ]
+}

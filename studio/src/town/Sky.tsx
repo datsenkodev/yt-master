@@ -1,6 +1,7 @@
 // Places for stories set in the sky: a floating island (the Noon Flip series) and a village on
 // the clouds above it. Same blocky look as the town, built from the same pieces.
 import React from "react";
+import * as THREE from "three";
 import { Block } from "./Character";
 import { House, Tree, Lamp } from "./Places";
 
@@ -136,3 +137,46 @@ export const CloudVillage: React.FC = () => (
     </group>
   </group>
 );
+
+// Rain: thin pale streaks in a box around what the camera looks at. Every drop's height is worked
+// out from the beat's time alone (no state carried between frames), so the several browser tabs a
+// render uses all agree. "up" runs the same drops towards the sky: time running backward.
+// Drops are kept a few meters from the camera, so none comes close enough to turn into a thick
+// stripe that flashes past in a frame or two.
+const DROPS = 900;
+const RAIN_BOX = { w: 26, h: 14, d: 26 };
+const RAIN_SPEED = 6.5; // meters per second
+const STREAK = 0.55;
+export const Rain: React.FC<{ dir: "down" | "up"; t: number; around: THREE.Vector3; look: THREE.Vector3 }> = ({ dir, t, around, look }) => {
+  const mesh = React.useRef<THREE.InstancedMesh>(null);
+  const seeds = React.useMemo(() => {
+    let a = 12345;
+    const rnd = () => ((a = (a * 1103515245 + 12345) % 2147483648) / 2147483648);
+    return Array.from({ length: DROPS }, () => [rnd(), rnd(), rnd(), 0.8 + 0.4 * rnd()]);
+  }, []);
+  React.useLayoutEffect(() => {
+    const m = mesh.current;
+    if (!m) return;
+    const o = new THREE.Object3D();
+    const sign = dir === "up" ? 1 : -1;
+    seeds.forEach(([sx, sy, sz, sp], i) => {
+      const x = look.x + (sx - 0.5) * RAIN_BOX.w;
+      const z = look.z + (sz - 0.5) * RAIN_BOX.d;
+      const fall = (sy * RAIN_BOX.h + sign * RAIN_SPEED * sp * t) % RAIN_BOX.h;
+      const y = (fall + RAIN_BOX.h) % RAIN_BOX.h;
+      o.position.set(x, y, z);
+      const near = Math.hypot(x - around.x, y - around.y, z - around.z) < 3.2;
+      o.scale.setScalar(near ? 0 : 1);
+      o.rotation.set(0, 0, 0.06);
+      o.updateMatrix();
+      m.setMatrixAt(i, o.matrix);
+    });
+    m.instanceMatrix.needsUpdate = true;
+  });
+  return (
+    <instancedMesh ref={mesh} args={[undefined, undefined, DROPS]} frustumCulled={false}>
+      <boxGeometry args={[0.014, STREAK, 0.014]} />
+      <meshBasicMaterial color="#dfeaf7" transparent opacity={0.5} depthWrite={false} />
+    </instancedMesh>
+  );
+};

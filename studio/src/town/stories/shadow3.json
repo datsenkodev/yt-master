@@ -1,0 +1,402 @@
+{
+  "id": "shadow3",
+  "title": "Shadow Night, Part 3",
+  "label": "FICTION",
+  "style": "reel",
+  "voice": "am_puck",
+  "speed": 1.15,
+  "hook": {
+    "part": "Part 3",
+    "line": "My shadow wants to trade places for one day.",
+    "title": "Shadow Night",
+    "gold": [
+      "Shadow"
+    ]
+  },
+  "end": "The End",
+  "music": {
+    "mood": "curious",
+    "bpm": 94,
+    "seed": 23
+  },
+  "beats": [
+    {
+      "text": "My shadow wants one day in front. Grandpa said, say no.",
+      "gold": [
+        "say no"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": "shadow",
+        "side": 10
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "shadow",
+          "at": [
+            0,
+            0
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "So I walked home to ask him why.",
+      "place": "street",
+      "camera": {
+        "shot": "track",
+        "on": "hero",
+        "side": 180
+      },
+      "sky": "dusk",
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            2
+          ],
+          "move": "walk",
+          "to": [
+            0,
+            -2
+          ],
+          "noShadow": true
+        }
+      ]
+    },
+    {
+      "text": "He was out on his porch in the morning sun.",
+      "gold": [
+        "morning sun"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "grandpa",
+        "side": -15
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -4,
+            -1
+          ],
+          "move": "idle",
+          "face": 30,
+          "noShadow": true
+        }
+      ]
+    },
+    {
+      "text": "And for the first time, I looked at the ground around him.",
+      "place": "street",
+      "camera": {
+        "shot": "overhead",
+        "on": "grandpa",
+        "side": 0
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -4,
+            -1
+          ],
+          "move": "idle",
+          "noShadow": true
+        },
+        {
+          "who": "dog",
+          "at": [
+            -2.5,
+            0
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "Grandpa had no shadow either.",
+      "gold": [
+        "no shadow"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "close",
+        "on": "grandpa",
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -4,
+            -1
+          ],
+          "move": "shrug",
+          "noShadow": true
+        }
+      ]
+    },
+    {
+      "text": "He said: sixty years ago, I said yes.",
+      "gold": [
+        "I said yes"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "grandpa",
+        "side": -10
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -4,
+            -1
+          ],
+          "move": "idle",
+          "noShadow": true
+        }
+      ]
+    },
+    {
+      "text": "His shadow took his place for one day.",
+      "gold": [
+        "one day"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "grandpa",
+        "side": 15
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -4,
+            -1
+          ],
+          "move": "turn",
+          "face": 30,
+          "faceTo": -30,
+          "noShadow": true
+        }
+      ]
+    },
+    {
+      "text": "And at sunset, it never gave it back.",
+      "gold": [
+        "never gave it back"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          -4,
+          -2
+        ],
+        "side": -10
+      },
+      "sky": "dusk",
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -4,
+            -1
+          ],
+          "move": "idle",
+          "face": 180,
+          "noShadow": true
+        }
+      ]
+    },
+    {
+      "text": "Wait, I said. Then who are you?",
+      "say": "Wait, I said. Then... who are you?",
+      "gold": [
+        "who are you"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "close",
+        "on": "hero",
+        "side": 12
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            -2,
+            1
+          ],
+          "move": "stare",
+          "look": "grandpa",
+          "noShadow": true
+        },
+        {
+          "who": "grandpa",
+          "at": [
+            -4,
+            -1
+          ],
+          "move": "idle",
+          "noShadow": true
+        }
+      ]
+    },
+    {
+      "text": "He smiled. I'm the shadow.",
+      "say": "He smiled. I'm the shadow.",
+      "gold": [
+        "I'm the shadow"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "push",
+        "on": "grandpa",
+        "side": -10
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -4,
+            -1
+          ],
+          "move": "idle",
+          "noShadow": true
+        }
+      ]
+    },
+    {
+      "text": "The real Grandpa is still in the square, every night.",
+      "gold": [
+        "The real Grandpa"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          0
+        ],
+        "side": 8
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "shadegrandpa",
+          "at": [
+            0,
+            1
+          ],
+          "move": "wave"
+        },
+        {
+          "who": "shade",
+          "at": [
+            -3,
+            -1
+          ],
+          "move": "idle"
+        },
+        {
+          "who": "shadelady",
+          "at": [
+            3,
+            -1.5
+          ],
+          "move": "idle"
+        },
+        {
+          "who": "shadekid",
+          "at": [
+            -1.5,
+            -2
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "Waiting for someone to bring him home.",
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": "shadegrandpa",
+        "side": 10
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "shadegrandpa",
+          "at": [
+            0,
+            1
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "So tonight, I'm going back. Not to trade, but to bring him home.",
+      "gold": [
+        "bring him home"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "track",
+        "on": "hero",
+        "side": 180
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            2
+          ],
+          "move": "walk",
+          "to": [
+            0,
+            -2
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Would you trust your shadow for one day?",
+      "gold": [
+        "trust"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "close",
+        "on": "hero",
+        "side": 10
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            -2
+          ],
+          "move": "idle",
+          "face": 0
+        }
+      ]
+    }
+  ]
+}

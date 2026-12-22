@@ -163,6 +163,133 @@
       "pants": "#2d2a4a",
       "hair": "#dcd6e8",
       "hairStyle": "long"
+    },
+    "shadow": {
+      "kind": "person",
+      "about": "the narrator's own shadow: the hero's shape, all dark, glowing eyes, casts no shadow",
+      "skin": "#1b1924",
+      "shirt": "#1b1924",
+      "pants": "#100f16",
+      "hair": "#100f16",
+      "hairStyle": "short",
+      "eyes": "#f4f1ff",
+      "noShadow": true
+    },
+    "shade": {
+      "kind": "person",
+      "about": "a townsperson's shadow, all dark, glowing eyes",
+      "skin": "#1b1924",
+      "shirt": "#1b1924",
+      "pants": "#100f16",
+      "hair": "#100f16",
+      "hairStyle": "short",
+      "eyes": "#f4f1ff",
+      "noShadow": true
+    },
+    "shadelady": {
+      "kind": "person",
+      "about": "the neighbor's shadow, long hair",
+      "skin": "#1b1924",
+      "shirt": "#1b1924",
+      "pants": "#100f16",
+      "hair": "#100f16",
+      "hairStyle": "long",
+      "eyes": "#f4f1ff",
+      "noShadow": true
+    },
+    "shadekid": {
+      "kind": "person",
+      "about": "the kid's shadow",
+      "skin": "#1b1924",
+      "shirt": "#1b1924",
+      "pants": "#100f16",
+      "hair": "#100f16",
+      "hairStyle": "short",
+      "eyes": "#f4f1ff",
+      "noShadow": true,
+      "scale": 0.72
+    },
+    "shadebaker": {
+      "kind": "person",
+      "about": "the baker's shadow, chef hat",
+      "skin": "#1b1924",
+      "shirt": "#1b1924",
+      "pants": "#100f16",
+      "hair": "#100f16",
+      "hairStyle": "short",
+      "eyes": "#f4f1ff",
+      "noShadow": true,
+      "hat": "chef",
+      "hatColor": "#1b1924"
+    },
+    "shademayor": {
+      "kind": "person",
+      "about": "the mayor's shadow, top hat",
+      "skin": "#1b1924",
+      "shirt": "#1b1924",
+      "pants": "#100f16",
+      "hair": "#100f16",
+      "hairStyle": "short",
+      "eyes": "#f4f1ff",
+      "noShadow": true,
+      "hat": "tophat",
+      "hatColor": "#100f16",
+      "mustache": true
+    },
+    "shadecap": {
+      "kind": "person",
+      "about": "the mail carrier's shadow, cap",
+      "skin": "#1b1924",
+      "shirt": "#1b1924",
+      "pants": "#100f16",
+      "hair": "#100f16",
+      "hairStyle": "short",
+      "eyes": "#f4f1ff",
+      "noShadow": true,
+      "hat": "cap",
+      "hatColor": "#1b1924"
+    },
+    "shadegrandpa": {
+      "kind": "person",
+      "about": "Grandpa's shadow: bald, mustache",
+      "skin": "#1b1924",
+      "shirt": "#1b1924",
+      "pants": "#100f16",
+      "hair": "#100f16",
+      "hairStyle": "bald",
+      "eyes": "#f4f1ff",
+      "noShadow": true,
+      "mustache": true
+    },
+    "past": {
+      "kind": "person",
+      "about": "the narrator from one hour ago (Rewind Rain): looks exactly like hero",
+      "skin": "#f1c79b",
+      "shirt": "#24a69a",
+      "pants": "#2d3a66",
+      "hair": "#5a3a22",
+      "hairStyle": "short"
+    },
+    "ned": {
+      "kind": "person",
+      "about": "Uncle Ned (Rewind Rain): Grandpa from one hour earlier, looks exactly like grandpa",
+      "skin": "#f0c6a0",
+      "shirt": "#f2c443",
+      "pants": "#4f7a3a",
+      "hair": "#bcbcbc",
+      "hairStyle": "bald",
+      "mustache": true
+    },
+    "stranger": {
+      "kind": "person",
+      "about": "a quiet stranger in gray with a cap (Name Thief)",
+      "skin": "#d9b08c",
+      "shirt": "#6b707c",
+      "pants": "#2b2d35",
+      "hair": "#2a2a2a",
+      "hairStyle": "short",
+      "hat": "cap",
+      "hatColor": "#3b3e48"
     }
   }
 }

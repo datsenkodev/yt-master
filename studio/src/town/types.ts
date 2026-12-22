@@ -18,6 +18,7 @@ export type ActorCue = {
   up?: number; // height above the ground in meters at the start (floating)
   upTo?: number; // height at the end of the beat (rising or falling)
   spin?: number; // "float": degrees the body slowly tumbles over the beat
+  noShadow?: boolean; // this actor casts no shadow in this beat
 };
 
 export type Beat = {
@@ -30,7 +31,8 @@ export type Beat = {
   speed?: number; // voice pace for this beat, times the story's speed
   pause?: number; // extra silence in seconds before this beat
   gold?: string[]; // "reel" style: words (or a few words in a row) shown in gold in the captions
-  sky?: "day" | "dusk" | "night"; // light for this beat (default day)
+  sky?: "day" | "dusk" | "night" | "rain"; // light for this beat (default day)
+  rain?: "down" | "up"; // rain in this beat; "up" falls towards the sky (time running backward)
 };
 
 export type TownStory = {
@@ -66,4 +68,6 @@ export type CastMember = {
   mustache?: boolean;
   scale?: number;
   fur?: string; ears?: string;
+  eyes?: string; // eye color (default near-black)
+  noShadow?: boolean; // never casts a shadow (a shadow person)
 };

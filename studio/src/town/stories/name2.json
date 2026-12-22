@@ -1,0 +1,369 @@
+{
+  "id": "name2",
+  "title": "Name Thief, Part 2",
+  "label": "FICTION",
+  "style": "reel",
+  "voice": "am_puck",
+  "speed": 1.15,
+  "hook": {
+    "part": "Part 2",
+    "line": "A stranger is wearing my name, and the town believes him.",
+    "title": "Name Thief",
+    "gold": [
+      "Thief"
+    ]
+  },
+  "end": "Part 3 soon",
+  "music": {
+    "mood": "curious",
+    "bpm": 94,
+    "seed": 42
+  },
+  "beats": [
+    {
+      "text": "A stranger was wearing my name, and nobody even blinked.",
+      "gold": [
+        "my name"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": "stranger",
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "stranger",
+          "at": [
+            3,
+            -3
+          ],
+          "move": "idle",
+          "face": -20
+        }
+      ]
+    },
+    {
+      "text": "The baker said good morning to him, by my name.",
+      "gold": [
+        "by my name"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": [
+          3.6,
+          -2.4
+        ],
+        "side": 20
+      },
+      "actors": [
+        {
+          "who": "stranger",
+          "at": [
+            3,
+            -3
+          ],
+          "move": "idle",
+          "face": 40
+        },
+        {
+          "who": "baker",
+          "at": [
+            4.6,
+            -1.6
+          ],
+          "move": "wave",
+          "face": -120
+        }
+      ]
+    },
+    {
+      "text": "The kids asked him to play, like they always ask me.",
+      "gold": [
+        "always ask me"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": "kid",
+        "side": -15
+      },
+      "actors": [
+        {
+          "who": "kid",
+          "at": [
+            2,
+            -1
+          ],
+          "move": "cheer"
+        },
+        {
+          "who": "stranger",
+          "at": [
+            3.3,
+            -2.2
+          ],
+          "move": "idle",
+          "face": -40
+        }
+      ]
+    },
+    {
+      "text": "So I followed him all day.",
+      "gold": [
+        "followed"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "track",
+        "on": "stranger",
+        "side": 180
+      },
+      "actors": [
+        {
+          "who": "stranger",
+          "at": [
+            0,
+            2
+          ],
+          "move": "walk",
+          "to": [
+            0,
+            -2
+          ]
+        },
+        {
+          "who": "hero",
+          "at": [
+            0,
+            5
+          ],
+          "move": "walk",
+          "to": [
+            0,
+            1.5
+          ]
+        }
+      ]
+    },
+    {
+      "text": "He knew my favorite bench. My favorite song. My dog.",
+      "gold": [
+        "My dog"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "dog",
+        "side": 15
+      },
+      "actors": [
+        {
+          "who": "dog",
+          "at": [
+            -1,
+            1
+          ],
+          "move": "walk",
+          "to": [
+            0.4,
+            0.2
+          ]
+        },
+        {
+          "who": "stranger",
+          "at": [
+            1.2,
+            -0.4
+          ],
+          "move": "idle",
+          "face": -60
+        }
+      ]
+    },
+    {
+      "text": "At sunset, he walked into my house.",
+      "gold": [
+        "my house"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          -5,
+          -1
+        ],
+        "side": 25
+      },
+      "sky": "dusk",
+      "actors": [
+        {
+          "who": "stranger",
+          "at": [
+            -2.5,
+            -1
+          ],
+          "move": "walk",
+          "to": [
+            -5.5,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Through the window, I heard my mom call him for dinner.",
+      "gold": [
+        "for dinner"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "hero",
+        "side": 15
+      },
+      "sky": "dusk",
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            -3,
+            2
+          ],
+          "move": "stare",
+          "face": -60
+        }
+      ]
+    },
+    {
+      "text": "So I knocked on the door.",
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "hero",
+        "side": -20
+      },
+      "sky": "dusk",
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            -3,
+            2
+          ],
+          "move": "walk",
+          "to": [
+            -4.6,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "text": "He opened it, smiling, like he'd been waiting for me.",
+      "gold": [
+        "waiting for me"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "stranger",
+        "side": 20
+      },
+      "sky": "dusk",
+      "actors": [
+        {
+          "who": "stranger",
+          "at": [
+            -5.5,
+            -0.6
+          ],
+          "move": "idle",
+          "face": 40
+        },
+        {
+          "who": "hero",
+          "at": [
+            -4.4,
+            1.1
+          ],
+          "move": "idle",
+          "look": "stranger"
+        }
+      ]
+    },
+    {
+      "text": "He said: you can have your name back.",
+      "gold": [
+        "your name back"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "close",
+        "on": "stranger",
+        "side": 10
+      },
+      "sky": "dusk",
+      "actors": [
+        {
+          "who": "stranger",
+          "at": [
+            -5.5,
+            -0.6
+          ],
+          "move": "idle",
+          "face": 30
+        }
+      ]
+    },
+    {
+      "text": "But first, you have to guess mine.",
+      "gold": [
+        "guess mine"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "push",
+        "on": "stranger",
+        "side": -10
+      },
+      "sky": "dusk",
+      "actors": [
+        {
+          "who": "stranger",
+          "at": [
+            -5.5,
+            -0.6
+          ],
+          "move": "idle",
+          "face": 30
+        }
+      ]
+    },
+    {
+      "text": "So what is his name?",
+      "gold": [
+        "his name"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "close",
+        "on": "hero",
+        "side": 10
+      },
+      "sky": "dusk",
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            -4.4,
+            1.1
+          ],
+          "move": "shrug",
+          "face": -40
+        }
+      ]
+    }
+  ]
+}

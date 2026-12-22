@@ -1,0 +1,492 @@
+{
+  "id": "shadow2",
+  "title": "Shadow Night, Part 2",
+  "label": "FICTION",
+  "style": "reel",
+  "voice": "am_puck",
+  "speed": 1.15,
+  "hook": {
+    "part": "Part 2",
+    "line": "My shadow never came back. It left me a letter.",
+    "title": "Shadow Night",
+    "gold": [
+      "Shadow"
+    ]
+  },
+  "end": "Part 3 soon",
+  "music": {
+    "mood": "curious",
+    "bpm": 94,
+    "seed": 22
+  },
+  "beats": [
+    {
+      "text": "My shadow never came back. It left me a letter instead.",
+      "gold": [
+        "a letter"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "hero",
+        "side": 12
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "idle",
+          "noShadow": true
+        }
+      ]
+    },
+    {
+      "text": "Meet me in the square tonight. Come alone.",
+      "say": "Meet me in the square, tonight. Come alone.",
+      "gold": [
+        "Come alone"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -4
+        ],
+        "side": 0
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "shadow",
+          "at": [
+            0,
+            -12
+          ],
+          "move": "idle",
+          "face": 0
+        }
+      ]
+    },
+    {
+      "text": "Grandpa read the letter and went pale.",
+      "gold": [
+        "went pale"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "grandpa",
+        "side": -15
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -1,
+            0
+          ],
+          "move": "stare",
+          "look": "hero",
+          "noShadow": true
+        },
+        {
+          "who": "hero",
+          "at": [
+            1,
+            0.5
+          ],
+          "move": "idle",
+          "look": "grandpa",
+          "noShadow": true
+        }
+      ]
+    },
+    {
+      "text": "He said: whatever it offers you, say no.",
+      "gold": [
+        "say no"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "close",
+        "on": "grandpa",
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -1,
+            0
+          ],
+          "move": "idle",
+          "look": "hero",
+          "noShadow": true
+        },
+        {
+          "who": "hero",
+          "at": [
+            1,
+            0.5
+          ],
+          "move": "idle",
+          "noShadow": true
+        }
+      ]
+    },
+    {
+      "text": "Then he looked at his feet and hurried away.",
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "grandpa",
+        "side": 20
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -1,
+            0
+          ],
+          "move": "turnWalk",
+          "to": [
+            -1,
+            -4
+          ],
+          "face": 0,
+          "noShadow": true
+        }
+      ]
+    },
+    {
+      "text": "That night, I went to the square anyway.",
+      "gold": [
+        "anyway"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "track",
+        "on": "hero",
+        "side": 180
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            2
+          ],
+          "move": "walk",
+          "to": [
+            0,
+            -2
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Hundreds of shadows were waiting there.",
+      "gold": [
+        "Hundreds"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -1
+        ],
+        "side": 8
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "shade",
+          "at": [
+            -4,
+            0
+          ],
+          "move": "idle",
+          "face": 20
+        },
+        {
+          "who": "shadekid",
+          "at": [
+            -2,
+            2
+          ],
+          "move": "idle",
+          "face": -30
+        },
+        {
+          "who": "shadebaker",
+          "at": [
+            3,
+            1
+          ],
+          "move": "idle",
+          "face": -20
+        },
+        {
+          "who": "shademayor",
+          "at": [
+            5,
+            -1
+          ],
+          "move": "idle",
+          "face": -60
+        },
+        {
+          "who": "shadelady",
+          "at": [
+            -6,
+            -2
+          ],
+          "move": "idle",
+          "face": 40
+        },
+        {
+          "who": "shadecap",
+          "at": [
+            1,
+            3
+          ],
+          "move": "idle",
+          "face": 10
+        },
+        {
+          "who": "shadegrandpa",
+          "at": [
+            3.5,
+            -3
+          ],
+          "move": "idle",
+          "face": -10
+        }
+      ]
+    },
+    {
+      "text": "At night, they have a town of their own. They talk, they dance, they laugh.",
+      "gold": [
+        "a town of their own"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": "shadekid",
+        "side": -20
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "shadekid",
+          "at": [
+            0,
+            1
+          ],
+          "move": "cheer"
+        },
+        {
+          "who": "shade",
+          "at": [
+            -1.6,
+            0.4
+          ],
+          "move": "cheer",
+          "delay": 0.2
+        },
+        {
+          "who": "shadebaker",
+          "at": [
+            1.6,
+            0.2
+          ],
+          "move": "wave"
+        }
+      ]
+    },
+    {
+      "text": "Then one of them stepped out of the crowd.",
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": "shadow",
+        "side": 15
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "shadow",
+          "at": [
+            0,
+            -1
+          ],
+          "move": "walk",
+          "to": [
+            0,
+            1.5
+          ]
+        },
+        {
+          "who": "shade",
+          "at": [
+            -2,
+            -2
+          ],
+          "move": "idle"
+        },
+        {
+          "who": "shadelady",
+          "at": [
+            2,
+            -2.5
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "Mine.",
+      "say": "Mine.",
+      "gold": [
+        "Mine"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "close",
+        "on": "shadow",
+        "side": 0
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "shadow",
+          "at": [
+            0,
+            1.5
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "It said: I'm tired of following you.",
+      "gold": [
+        "tired of following"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": "shadow",
+        "side": -15
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "shadow",
+          "at": [
+            0,
+            1.5
+          ],
+          "move": "shrug"
+        },
+        {
+          "who": "hero",
+          "at": [
+            1.4,
+            3.4
+          ],
+          "move": "idle",
+          "face": 200,
+          "look": "shadow"
+        }
+      ]
+    },
+    {
+      "text": "Let me lead for one day. Then you can have me back.",
+      "gold": [
+        "one day"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "close",
+        "on": "shadow",
+        "side": 12
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "shadow",
+          "at": [
+            0,
+            1.5
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "Your grandpa took this deal once.",
+      "gold": [
+        "grandpa"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "push",
+        "on": "shadow",
+        "side": -8
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "shadow",
+          "at": [
+            0,
+            1.5
+          ],
+          "move": "idle",
+          "look": "hero"
+        },
+        {
+          "who": "hero",
+          "at": [
+            1.4,
+            3.4
+          ],
+          "move": "idle",
+          "face": 200
+        }
+      ]
+    },
+    {
+      "text": "So what happened to Grandpa?",
+      "gold": [
+        "Grandpa"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "close",
+        "on": "hero",
+        "side": 10
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            1.4,
+            3.4
+          ],
+          "move": "stare",
+          "face": 10
+        }
+      ]
+    }
+  ]
+}

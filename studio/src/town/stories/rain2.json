@@ -1,0 +1,399 @@
+{
+  "id": "rain2",
+  "title": "Rewind Rain, Part 2",
+  "label": "FICTION",
+  "style": "reel",
+  "voice": "am_puck",
+  "speed": 1.15,
+  "hook": {
+    "part": "Part 2",
+    "line": "I got caught in the rain and met myself from one hour ago.",
+    "title": "Rewind Rain",
+    "gold": [
+      "Rewind"
+    ]
+  },
+  "end": "Part 3 soon",
+  "music": {
+    "mood": "curious",
+    "bpm": 94,
+    "seed": 32
+  },
+  "beats": [
+    {
+      "text": "Caught in the rewind rain, I came face to face with me, from one hour ago.",
+      "gold": [
+        "from one hour ago"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "past",
+        "side": 170
+      },
+      "sky": "rain",
+      "rain": "up",
+      "actors": [
+        {
+          "who": "past",
+          "at": [
+            0,
+            -6
+          ],
+          "move": "walkBack",
+          "to": [
+            0,
+            -4.6
+          ]
+        },
+        {
+          "who": "hero",
+          "at": [
+            0,
+            -1
+          ],
+          "move": "idle",
+          "face": 180
+        }
+      ]
+    },
+    {
+      "text": "He walked backward, step by step, undoing my whole morning.",
+      "gold": [
+        "undoing my whole morning"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "wide",
+        "on": "past",
+        "side": 12
+      },
+      "sky": "rain",
+      "rain": "up",
+      "actors": [
+        {
+          "who": "past",
+          "at": [
+            -3,
+            -3
+          ],
+          "move": "walkBack",
+          "to": [
+            -3,
+            0.5
+          ]
+        },
+        {
+          "who": "hero",
+          "at": [
+            1.5,
+            -1
+          ],
+          "move": "idle",
+          "look": "past"
+        }
+      ]
+    },
+    {
+      "text": "I hid behind the fountain and held my breath.",
+      "gold": [
+        "held my breath"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": "hero",
+        "side": -30
+      },
+      "sky": "rain",
+      "rain": "up",
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            -9.3
+          ],
+          "move": "idle",
+          "face": 0
+        }
+      ]
+    },
+    {
+      "text": "Grandpa always told me: never let your past self see you.",
+      "gold": [
+        "never"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "close",
+        "on": "hero",
+        "side": -25
+      },
+      "sky": "rain",
+      "rain": "up",
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            -9.3
+          ],
+          "move": "idle",
+          "face": -20
+        }
+      ]
+    },
+    {
+      "text": "He walked right past me, backward, all the way home.",
+      "gold": [
+        "all the way home"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          -2,
+          -6
+        ],
+        "side": 15
+      },
+      "sky": "rain",
+      "rain": "up",
+      "actors": [
+        {
+          "who": "past",
+          "at": [
+            -4.5,
+            -10
+          ],
+          "move": "walkBack",
+          "to": [
+            -4.5,
+            -6
+          ]
+        },
+        {
+          "who": "hero",
+          "at": [
+            0,
+            -9.3
+          ],
+          "move": "idle",
+          "look": "past"
+        }
+      ]
+    },
+    {
+      "text": "Then the rain stopped.",
+      "gold": [
+        "stopped"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -6
+        ],
+        "side": 0
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            -9.3
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "Time snapped forward again.",
+      "gold": [
+        "forward"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": "hero",
+        "side": 20
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            -3,
+            1
+          ],
+          "move": "turn",
+          "face": 0,
+          "faceTo": 70
+        }
+      ]
+    },
+    {
+      "text": "And now, it was one hour earlier.",
+      "say": "And now... it was one hour earlier.",
+      "gold": [
+        "one hour earlier"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "low",
+        "on": "hero",
+        "side": -10
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            -3,
+            1
+          ],
+          "move": "idle",
+          "face": 70
+        }
+      ]
+    },
+    {
+      "text": "I was standing in the square. So was he.",
+      "place": "plaza",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          1
+        ],
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            -2,
+            1
+          ],
+          "move": "idle",
+          "face": 90
+        },
+        {
+          "who": "past",
+          "at": [
+            2,
+            1
+          ],
+          "move": "idle",
+          "face": -90
+        }
+      ]
+    },
+    {
+      "text": "Two of me, in one town.",
+      "gold": [
+        "Two of me"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": [
+          0,
+          1
+        ],
+        "side": 0
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            -2,
+            1
+          ],
+          "move": "stare",
+          "face": 90
+        },
+        {
+          "who": "past",
+          "at": [
+            2,
+            1
+          ],
+          "move": "stare",
+          "face": -90
+        }
+      ]
+    },
+    {
+      "text": "Then Grandpa walked out of the bakery and saw us both.",
+      "gold": [
+        "saw us both"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": "grandpa",
+        "side": 40
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            0,
+            -12
+          ],
+          "move": "walk",
+          "to": [
+            0,
+            -10.2
+          ]
+        }
+      ]
+    },
+    {
+      "text": "He didn't look surprised at all.",
+      "gold": [
+        "surprised"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "close",
+        "on": "grandpa",
+        "side": 40
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            0,
+            -10.2
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "So why wasn't Grandpa surprised?",
+      "gold": [
+        "surprised"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "push",
+        "on": "hero",
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            -2,
+            1
+          ],
+          "move": "shrug",
+          "face": 30
+        }
+      ]
+    }
+  ]
+}

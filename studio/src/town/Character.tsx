@@ -4,17 +4,23 @@ import type { Pose } from "./motion";
 
 type V3 = [number, number, number];
 
+// False inside an actor that casts no shadow (a shadow person, or someone who has lost theirs).
+const CastsShadow = React.createContext(true);
+
 // One solid block. Every model in the town is built from these, so the look stays consistent.
 export const Block: React.FC<{ p: V3; s: V3; c: string; r?: V3; shadow?: boolean; receive?: boolean }> = ({
   p, s, c, r, shadow = true, receive = true,
-}) => (
-  <mesh position={p} rotation={r} castShadow={shadow} receiveShadow={receive}>
-    <boxGeometry args={s} />
-    <meshStandardMaterial color={c} roughness={0.85} metalness={0} />
-  </mesh>
-);
+}) => {
+  const casts = React.useContext(CastsShadow);
+  return (
+    <mesh position={p} rotation={r} castShadow={shadow && casts} receiveShadow={receive}>
+      <boxGeometry args={s} />
+      <meshStandardMaterial color={c} roughness={0.85} metalness={0} />
+    </mesh>
+  );
+};
 
-const Face: React.FC<{ pose: Pose; z: number; y: number; w: number }> = ({ pose, z, y, w }) => {
+const Face: React.FC<{ pose: Pose; z: number; y: number; w: number; eye?: string }> = ({ pose, z, y, w, eye = "#111" }) => {
   const eyeH = pose.blink ? 0.02 : 0.13;
   const mouth =
     pose.mouth === "o" ? <Block p={[0, y - 0.14, z]} s={[0.1, 0.11, 0.02]} c="#3a1414" shadow={false} />
@@ -28,8 +34,8 @@ const Face: React.FC<{ pose: Pose; z: number; y: number; w: number }> = ({ pose,
     );
   return (
     <group>
-      <Block p={[-w, y, z]} s={[0.09, eyeH, 0.02]} c="#111" shadow={false} />
-      <Block p={[w, y, z]} s={[0.09, eyeH, 0.02]} c="#111" shadow={false} />
+      <Block p={[-w, y, z]} s={[0.09, eyeH, 0.02]} c={eye} shadow={false} />
+      <Block p={[w, y, z]} s={[0.09, eyeH, 0.02]} c={eye} shadow={false} />
       {!pose.blink && <Block p={[-w + 0.02, y + 0.03, z + 0.005]} s={[0.03, 0.03, 0.02]} c="#fff" shadow={false} />}
       {!pose.blink && <Block p={[w + 0.02, y + 0.03, z + 0.005]} s={[0.03, 0.03, 0.02]} c="#fff" shadow={false} />}
       {mouth}
@@ -77,7 +83,7 @@ const Person: React.FC<{ m: CastMember; pose: Pose }> = ({ m, pose }) => {
       {/* head */}
       <group position={[0, 1.78, 0]} rotation={[0, pose.headYaw, pose.headTilt]}>
         <Block p={[0, 0.3, 0]} s={[0.6, 0.6, 0.58]} c={skin} />
-        <Face pose={pose} z={0.296} y={0.36} w={0.13} />
+        <Face pose={pose} z={0.296} y={0.36} w={0.13} eye={m.eyes} />
         {m.mustache && <Block p={[0, 0.24, 0.3]} s={[0.3, 0.06, 0.03]} c={hair} shadow={false} />}
         {m.hairStyle !== "bald" && !m.hat && (
           <group>
@@ -169,15 +175,17 @@ function standHeight(pose: Pose): number {
   return -low;
 }
 
-export const Actor: React.FC<{ m: CastMember; pose: Pose }> = ({ m, pose }) => {
+export const Actor: React.FC<{ m: CastMember; pose: Pose; noShadow?: boolean }> = ({ m, pose, noShadow }) => {
   const scale = m.scale ?? 1;
   const lift = m.kind === "dog" || pose.fall ? FLOOR : FLOOR + standHeight(pose) * scale;
   return (
+    <CastsShadow.Provider value={!(noShadow || m.noShadow)}>
     <group position={[pose.x, pose.y + lift, pose.z]} rotation={[0, pose.yaw, 0]} scale={scale}>
       <group rotation={[pose.fall + pose.lean, 0, 0]} position={[0, pose.fall ? 0.08 * Math.abs(pose.fall) : 0, 0]}>
         {m.kind === "dog" ? <Dog m={m} pose={pose} /> : <Person m={m} pose={pose} />}
       </group>
     </group>
+    </CastsShadow.Provider>
   );
 };
 

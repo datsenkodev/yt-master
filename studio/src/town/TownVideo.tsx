@@ -8,7 +8,7 @@ import type { Beat, CastMember, TownStory, TownTiming, Vec2 } from "./types";
 import { heightAt, poseAt, positionAt } from "./motion";
 import { Actor, eyeHeight } from "./Character";
 import { PLACES as TOWN_PLACES } from "./Places";
-import { CloudVillage, CLOUD_SKY, Island, ISLAND_SKY } from "./Sky";
+import { CloudVillage, CLOUD_SKY, Island, ISLAND_SKY, Rain } from "./Sky";
 
 const PLACES: Record<string, React.FC> = { ...TOWN_PLACES, island: Island, clouds: CloudVillage };
 const PLACE_SKY: Record<string, string> = { island: ISLAND_SKY, clouds: CLOUD_SKY };
@@ -17,6 +17,7 @@ const LIGHT = {
   day: { bg: "", hemi: 1.1, amb: 0.35, sun: 2.2, sunColor: "#ffffff" },
   dusk: { bg: "#f5a37a", hemi: 0.8, amb: 0.3, sun: 1.6, sunColor: "#ffc89a" },
   night: { bg: "#1c2452", hemi: 0.45, amb: 0.25, sun: 0.9, sunColor: "#a9bfff" },
+  rain: { bg: "#8a97a8", hemi: 0.85, amb: 0.4, sun: 1.0, sunColor: "#dfe6ef" },
 } as const;
 import { Hook, ReelCaptions, REEL_FONT } from "./ReelText";
 
@@ -138,10 +139,11 @@ const Shot: React.FC<{ beat: Beat; p: number; dur: number }> = ({ beat, p, dur }
         target-position={[sun.x, 0, sun.z]}
       />
       <Place />
+      {beat.rain && <Rain dir={beat.rain} t={p * dur} around={camera.position} look={look} />}
       {beat.actors.map((cue, i) => {
         const m = CAST[cue.who];
         if (!m) return null;
-        return <Actor key={`${cue.who}-${i}`} m={m} pose={poseAt(cue, p, dur, i + 1, beat.actors)} />;
+        return <Actor key={`${cue.who}-${i}`} m={m} pose={poseAt(cue, p, dur, i + 1, beat.actors)} noShadow={cue.noShadow} />;
       })}
     </>
   );

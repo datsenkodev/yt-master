@@ -1,0 +1,426 @@
+{
+  "id": "rain3",
+  "title": "Rewind Rain, Part 3",
+  "label": "FICTION",
+  "style": "reel",
+  "voice": "am_puck",
+  "speed": 1.15,
+  "hook": {
+    "part": "Part 3",
+    "line": "There are two of me now, and Grandpa isn't surprised.",
+    "title": "Rewind Rain",
+    "gold": [
+      "Rewind"
+    ]
+  },
+  "end": "The End",
+  "music": {
+    "mood": "curious",
+    "bpm": 94,
+    "seed": 33
+  },
+  "beats": [
+    {
+      "text": "There were two of me in the square, and Grandpa just sighed.",
+      "gold": [
+        "just sighed"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -1
+        ],
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            -2,
+            1
+          ],
+          "move": "idle",
+          "face": 60
+        },
+        {
+          "who": "past",
+          "at": [
+            2,
+            1
+          ],
+          "move": "idle",
+          "face": -60
+        },
+        {
+          "who": "grandpa",
+          "at": [
+            0,
+            -3
+          ],
+          "move": "shrug"
+        }
+      ]
+    },
+    {
+      "text": "Come inside, both of you, he said.",
+      "gold": [
+        "both of you"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": "grandpa",
+        "side": 25
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            0,
+            -3
+          ],
+          "move": "wave"
+        }
+      ]
+    },
+    {
+      "text": "At home, he told us about his twin brother, Uncle Ned.",
+      "gold": [
+        "Uncle Ned"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "grandpa",
+        "side": -15
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -4,
+            -1
+          ],
+          "move": "idle",
+          "face": 40
+        },
+        {
+          "who": "hero",
+          "at": [
+            -2,
+            0.8
+          ],
+          "move": "idle",
+          "look": "grandpa"
+        },
+        {
+          "who": "past",
+          "at": [
+            -1.4,
+            -1.4
+          ],
+          "move": "idle",
+          "look": "grandpa"
+        }
+      ]
+    },
+    {
+      "text": "I always thought they were twins.",
+      "place": "street",
+      "camera": {
+        "shot": "close",
+        "on": "hero",
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            -2,
+            0.8
+          ],
+          "move": "idle",
+          "face": -20
+        }
+      ]
+    },
+    {
+      "text": "They're not. Ned is me, from one hour earlier.",
+      "say": "They're not. Ned is me... from one hour earlier.",
+      "gold": [
+        "from one hour earlier"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "close",
+        "on": "grandpa",
+        "side": -10
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -4,
+            -1
+          ],
+          "move": "idle",
+          "face": 20
+        }
+      ]
+    },
+    {
+      "text": "I got caught in the rain when I was your age.",
+      "gold": [
+        "your age"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -4
+        ],
+        "side": 10
+      },
+      "sky": "rain",
+      "rain": "up",
+      "actors": [
+        {
+          "who": "kid",
+          "at": [
+            0,
+            -6
+          ],
+          "move": "walkBack",
+          "to": [
+            0,
+            -3.5
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Then the door opened, and Uncle Ned walked in.",
+      "gold": [
+        "Uncle Ned"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "ned",
+        "side": 15
+      },
+      "actors": [
+        {
+          "who": "ned",
+          "at": [
+            2,
+            -1
+          ],
+          "move": "walk",
+          "to": [
+            -2,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Same face. Same mustache. Same laugh.",
+      "gold": [
+        "Same"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": [
+          -3,
+          -1
+        ],
+        "side": 0
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -4,
+            -1
+          ],
+          "move": "cheer"
+        },
+        {
+          "who": "ned",
+          "at": [
+            -2,
+            -1
+          ],
+          "move": "cheer",
+          "delay": 0.15
+        }
+      ]
+    },
+    {
+      "text": "They've shared one life ever since, taking turns.",
+      "gold": [
+        "taking turns"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          -3,
+          -1
+        ],
+        "side": -12
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -4,
+            -1
+          ],
+          "move": "idle",
+          "face": 60
+        },
+        {
+          "who": "ned",
+          "at": [
+            -2,
+            -1
+          ],
+          "move": "idle",
+          "face": -60
+        }
+      ]
+    },
+    {
+      "text": "Then Ned looked at the two of us and asked:",
+      "place": "street",
+      "camera": {
+        "shot": "close",
+        "on": "ned",
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "ned",
+          "at": [
+            -2,
+            -1
+          ],
+          "move": "idle",
+          "face": 20
+        }
+      ]
+    },
+    {
+      "text": "So, which one of you is staying?",
+      "gold": [
+        "staying"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "push",
+        "on": "ned",
+        "side": -10
+      },
+      "actors": [
+        {
+          "who": "ned",
+          "at": [
+            -2,
+            -1
+          ],
+          "move": "shrug"
+        }
+      ]
+    },
+    {
+      "text": "We looked at each other.",
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": [
+          0,
+          0.5
+        ],
+        "side": 0
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            -1,
+            0.5
+          ],
+          "move": "idle",
+          "face": 90
+        },
+        {
+          "who": "past",
+          "at": [
+            1,
+            0.5
+          ],
+          "move": "idle",
+          "face": -90
+        }
+      ]
+    },
+    {
+      "text": "And outside, it started to rain again.",
+      "gold": [
+        "rain again"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -6
+        ],
+        "side": 0
+      },
+      "sky": "rain",
+      "rain": "down",
+      "actors": [
+        {
+          "who": "dog",
+          "at": [
+            3.5,
+            -6
+          ],
+          "move": "idle",
+          "face": -40
+        }
+      ]
+    },
+    {
+      "text": "Would you go back out in the rain?",
+      "gold": [
+        "the rain"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "close",
+        "on": "hero",
+        "side": 12
+      },
+      "sky": "rain",
+      "rain": "down",
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "idle"
+        }
+      ]
+    }
+  ]
+}

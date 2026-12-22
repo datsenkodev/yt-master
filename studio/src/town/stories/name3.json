@@ -1,0 +1,439 @@
+{
+  "id": "name3",
+  "title": "Name Thief, Part 3",
+  "label": "FICTION",
+  "style": "reel",
+  "voice": "am_puck",
+  "speed": 1.15,
+  "hook": {
+    "part": "Part 3",
+    "line": "To get my name back, I have to guess his.",
+    "title": "Name Thief",
+    "gold": [
+      "Thief"
+    ]
+  },
+  "end": "The End",
+  "music": {
+    "mood": "curious",
+    "bpm": 94,
+    "seed": 43
+  },
+  "beats": [
+    {
+      "text": "To get my name back, I had to guess the stranger's.",
+      "gold": [
+        "guess"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "stranger",
+        "side": 15
+      },
+      "sky": "dusk",
+      "actors": [
+        {
+          "who": "stranger",
+          "at": [
+            -5.5,
+            -0.6
+          ],
+          "move": "idle",
+          "face": 40
+        },
+        {
+          "who": "hero",
+          "at": [
+            -4.4,
+            1.1
+          ],
+          "move": "idle",
+          "look": "stranger"
+        }
+      ]
+    },
+    {
+      "text": "Nobody in town had ever seen him before.",
+      "place": "street",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -2
+        ],
+        "side": -10
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "lady",
+          "at": [
+            -3.5,
+            -2
+          ],
+          "move": "shrug"
+        },
+        {
+          "who": "mailman",
+          "at": [
+            3.5,
+            -1
+          ],
+          "move": "shrug",
+          "delay": 0.15
+        },
+        {
+          "who": "baker",
+          "at": [
+            2.5,
+            2
+          ],
+          "move": "shrug",
+          "delay": 0.3
+        }
+      ]
+    },
+    {
+      "text": "Except Grandpa.",
+      "gold": [
+        "Grandpa"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "grandpa",
+        "side": -15
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -3,
+            -5
+          ],
+          "move": "walk",
+          "to": [
+            -3.5,
+            -2.5
+          ]
+        }
+      ]
+    },
+    {
+      "text": "He looked at the stranger for a long time.",
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": [
+          -4.5,
+          -1.5
+        ],
+        "side": 10
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -3.5,
+            -2.5
+          ],
+          "move": "idle",
+          "look": "stranger"
+        },
+        {
+          "who": "stranger",
+          "at": [
+            -5.5,
+            -0.6
+          ],
+          "move": "idle",
+          "face": 60
+        }
+      ]
+    },
+    {
+      "text": "Then he said: you sat next to me in school.",
+      "gold": [
+        "in school"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "close",
+        "on": "grandpa",
+        "side": 10
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -3.5,
+            -2.5
+          ],
+          "move": "idle",
+          "face": -40
+        }
+      ]
+    },
+    {
+      "text": "Fifty years ago, this town forgot one name, and never got it back.",
+      "gold": [
+        "never got it back"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -1
+        ],
+        "side": 0
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "stranger",
+          "at": [
+            3,
+            -1
+          ],
+          "move": "idle",
+          "face": -20
+        }
+      ]
+    },
+    {
+      "text": "His.",
+      "gold": [
+        "His"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "close",
+        "on": "stranger",
+        "side": -10
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "stranger",
+          "at": [
+            3,
+            -1
+          ],
+          "move": "idle",
+          "face": -10
+        }
+      ]
+    },
+    {
+      "text": "Ever since, he borrows a new name every night, just to be called something.",
+      "gold": [
+        "just to be called something"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "stranger",
+        "side": 15
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "stranger",
+          "at": [
+            0,
+            2
+          ],
+          "move": "walk",
+          "to": [
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Grandpa closed his eyes and said one word.",
+      "place": "street",
+      "camera": {
+        "shot": "close",
+        "on": "grandpa",
+        "side": 10
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -3.5,
+            -2.5
+          ],
+          "move": "idle",
+          "face": -30
+        }
+      ]
+    },
+    {
+      "text": "Arlo.",
+      "say": "Arlo.",
+      "gold": [
+        "Arlo"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "push",
+        "on": "grandpa",
+        "side": -10
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "grandpa",
+          "at": [
+            -3.5,
+            -2.5
+          ],
+          "move": "idle",
+          "face": -30
+        }
+      ]
+    },
+    {
+      "text": "The stranger smiled. Nobody had said it in fifty years.",
+      "gold": [
+        "fifty years"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "close",
+        "on": "stranger",
+        "side": 10
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "stranger",
+          "at": [
+            -5.5,
+            -0.6
+          ],
+          "move": "idle",
+          "face": 40
+        }
+      ]
+    },
+    {
+      "text": "He handed my name tag back to me.",
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": [
+          -4.8,
+          0.2
+        ],
+        "side": 10
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "stranger",
+          "at": [
+            -5.5,
+            -0.6
+          ],
+          "move": "walk",
+          "to": [
+            -5,
+            0
+          ]
+        },
+        {
+          "who": "hero",
+          "at": [
+            -4,
+            1.2
+          ],
+          "move": "idle",
+          "look": "stranger"
+        }
+      ]
+    },
+    {
+      "text": "And the next morning, the whole town remembered both our names.",
+      "gold": [
+        "both"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -1
+        ],
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "stranger",
+          "at": [
+            -2,
+            0
+          ],
+          "move": "cheer"
+        },
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0.5
+          ],
+          "move": "cheer",
+          "delay": 0.1
+        },
+        {
+          "who": "lady",
+          "at": [
+            -3.5,
+            -3
+          ],
+          "move": "wave"
+        },
+        {
+          "who": "kid",
+          "at": [
+            2,
+            -1
+          ],
+          "move": "cheer",
+          "delay": 0.2
+        }
+      ]
+    },
+    {
+      "text": "Whose name would you never forget?",
+      "gold": [
+        "never forget"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "close",
+        "on": "hero",
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0.5
+          ],
+          "move": "idle"
+        }
+      ]
+    }
+  ]
+}

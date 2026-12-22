@@ -1,0 +1,370 @@
+{
+  "id": "name1",
+  "title": "Name Thief, Part 1",
+  "label": "FICTION",
+  "style": "reel",
+  "voice": "am_puck",
+  "speed": 1.15,
+  "hook": {
+    "part": "Part 1",
+    "line": "Every night, this town forgets one name.",
+    "title": "Name Thief",
+    "gold": [
+      "Thief"
+    ]
+  },
+  "end": "Part 2 soon",
+  "music": {
+    "mood": "curious",
+    "bpm": 94,
+    "seed": 41
+  },
+  "beats": [
+    {
+      "text": "In this town, everyone forgets one name each night.",
+      "gold": [
+        "one name"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -4
+        ],
+        "side": 10
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "lady",
+          "at": [
+            -3.5,
+            -1
+          ],
+          "move": "idle",
+          "face": 30
+        },
+        {
+          "who": "mailman",
+          "at": [
+            3.5,
+            -3
+          ],
+          "move": "idle",
+          "face": -30
+        }
+      ]
+    },
+    {
+      "text": "Nobody knows whose it will be.",
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "lady",
+        "side": 15
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "lady",
+          "at": [
+            -3.5,
+            -1
+          ],
+          "move": "shrug"
+        }
+      ]
+    },
+    {
+      "text": "Last week, it was the baker's. He wore a name tag all day.",
+      "gold": [
+        "name tag"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": "baker",
+        "side": -20
+      },
+      "actors": [
+        {
+          "who": "baker",
+          "at": [
+            -4,
+            -12
+          ],
+          "move": "wave"
+        }
+      ]
+    },
+    {
+      "text": "The mayor forgot his own name twice. Nobody noticed.",
+      "gold": [
+        "twice"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": "mayor",
+        "side": 15
+      },
+      "actors": [
+        {
+          "who": "mayor",
+          "at": [
+            -5,
+            -1
+          ],
+          "move": "shrug"
+        }
+      ]
+    },
+    {
+      "text": "Last night, it was my turn.",
+      "gold": [
+        "my turn"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "hero",
+        "side": 10
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "This morning, my neighbor waved and said: hey, you.",
+      "say": "This morning, my neighbor waved, and said: hey... you.",
+      "gold": [
+        "hey"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "lady",
+        "side": -15
+      },
+      "actors": [
+        {
+          "who": "lady",
+          "at": [
+            -3.5,
+            -1
+          ],
+          "move": "wave",
+          "look": "hero"
+        },
+        {
+          "who": "hero",
+          "at": [
+            -1.5,
+            0.5
+          ],
+          "move": "idle",
+          "look": "lady"
+        }
+      ]
+    },
+    {
+      "text": "The baker called me buddy. The mailman called me sir.",
+      "gold": [
+        "buddy",
+        "sir"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": [
+          -0.5,
+          -0.5
+        ],
+        "side": 0
+      },
+      "actors": [
+        {
+          "who": "baker",
+          "at": [
+            -2,
+            -1
+          ],
+          "move": "wave"
+        },
+        {
+          "who": "mailman",
+          "at": [
+            1,
+            -1
+          ],
+          "move": "wave",
+          "delay": 0.3
+        },
+        {
+          "who": "hero",
+          "at": [
+            -0.5,
+            2
+          ],
+          "move": "idle",
+          "face": 180
+        }
+      ]
+    },
+    {
+      "text": "So I went to the town hall to get a name tag.",
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": "hero",
+        "side": 20
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            2
+          ],
+          "move": "walk",
+          "to": [
+            -3,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "text": "But I couldn't remember my own name either.",
+      "gold": [
+        "either"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "close",
+        "on": "hero",
+        "side": -10
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            -3,
+            2
+          ],
+          "move": "stare"
+        }
+      ]
+    },
+    {
+      "text": "Then I saw a stranger by the fountain.",
+      "gold": [
+        "stranger"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -2
+        ],
+        "side": 12
+      },
+      "actors": [
+        {
+          "who": "stranger",
+          "at": [
+            3,
+            -3
+          ],
+          "move": "idle",
+          "face": -30
+        },
+        {
+          "who": "hero",
+          "at": [
+            -3,
+            2
+          ],
+          "move": "idle",
+          "look": "stranger"
+        }
+      ]
+    },
+    {
+      "text": "He was wearing a name tag.",
+      "place": "plaza",
+      "camera": {
+        "shot": "medium",
+        "on": "stranger",
+        "side": -15
+      },
+      "actors": [
+        {
+          "who": "stranger",
+          "at": [
+            3,
+            -3
+          ],
+          "move": "idle",
+          "face": -10
+        }
+      ]
+    },
+    {
+      "text": "With my name on it.",
+      "say": "With my name... on it.",
+      "gold": [
+        "my name"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "push",
+        "on": "stranger",
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "stranger",
+          "at": [
+            3,
+            -3
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "So who is he?",
+      "gold": [
+        "who"
+      ],
+      "place": "plaza",
+      "camera": {
+        "shot": "close",
+        "on": "hero",
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            -3,
+            2
+          ],
+          "move": "stare",
+          "face": -30
+        }
+      ]
+    }
+  ]
+}

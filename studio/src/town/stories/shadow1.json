@@ -1,0 +1,529 @@
+{
+  "id": "shadow1",
+  "title": "Shadow Night, Part 1",
+  "label": "FICTION",
+  "style": "reel",
+  "voice": "am_puck",
+  "speed": 1.15,
+  "hook": {
+    "part": "Part 1",
+    "line": "In this town, every shadow leaves at sunset.",
+    "title": "Shadow Night",
+    "gold": [
+      "Shadow"
+    ]
+  },
+  "end": "Part 2 soon",
+  "music": {
+    "mood": "curious",
+    "bpm": 94,
+    "seed": 21
+  },
+  "beats": [
+    {
+      "text": "In this town, every shadow leaves at sunset.",
+      "gold": [
+        "leaves at sunset"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -3
+        ],
+        "side": 12
+      },
+      "sky": "dusk",
+      "actors": [
+        {
+          "who": "lady",
+          "at": [
+            -3.5,
+            2
+          ],
+          "move": "idle"
+        },
+        {
+          "who": "baker",
+          "at": [
+            3.5,
+            0
+          ],
+          "move": "idle"
+        },
+        {
+          "who": "kid",
+          "at": [
+            -1.5,
+            -2
+          ],
+          "move": "idle"
+        },
+        {
+          "who": "shadelady",
+          "at": [
+            -3.5,
+            1.1
+          ],
+          "move": "walk",
+          "to": [
+            -3.5,
+            -3
+          ]
+        },
+        {
+          "who": "shadebaker",
+          "at": [
+            3.5,
+            -0.9
+          ],
+          "move": "walk",
+          "to": [
+            3.5,
+            -5
+          ]
+        },
+        {
+          "who": "shadekid",
+          "at": [
+            -1.5,
+            -2.7
+          ],
+          "move": "walk",
+          "to": [
+            -1.5,
+            -6
+          ]
+        }
+      ]
+    },
+    {
+      "text": "They slip off our feet and walk away down Main Street.",
+      "gold": [
+        "walk away"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -13
+        ],
+        "side": -8
+      },
+      "sky": "dusk",
+      "actors": [
+        {
+          "who": "shadelady",
+          "at": [
+            -3,
+            -8
+          ],
+          "move": "walk",
+          "to": [
+            -3,
+            -12
+          ]
+        },
+        {
+          "who": "shadebaker",
+          "at": [
+            3,
+            -9
+          ],
+          "move": "walk",
+          "to": [
+            3,
+            -13
+          ]
+        },
+        {
+          "who": "shadekid",
+          "at": [
+            -1,
+            -7
+          ],
+          "move": "walk",
+          "to": [
+            -1,
+            -10
+          ]
+        },
+        {
+          "who": "shademayor",
+          "at": [
+            1.5,
+            -10
+          ],
+          "move": "walk",
+          "to": [
+            1.5,
+            -14
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Nobody knows where they go at night.",
+      "place": "street",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -3
+        ],
+        "side": 0
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            2
+          ],
+          "move": "idle",
+          "face": 180
+        }
+      ]
+    },
+    {
+      "text": "But every morning, before sunrise, they come back.",
+      "gold": [
+        "come back"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -6
+        ],
+        "side": 10
+      },
+      "sky": "dusk",
+      "actors": [
+        {
+          "who": "shadelady",
+          "at": [
+            -3,
+            -12
+          ],
+          "move": "walk",
+          "to": [
+            -3,
+            -8
+          ]
+        },
+        {
+          "who": "shadebaker",
+          "at": [
+            3,
+            -13
+          ],
+          "move": "walk",
+          "to": [
+            3,
+            -9
+          ]
+        },
+        {
+          "who": "shadekid",
+          "at": [
+            -1,
+            -11
+          ],
+          "move": "walk",
+          "to": [
+            -1,
+            -8.5
+          ]
+        }
+      ]
+    },
+    {
+      "text": "The baker's shadow is always first. The mayor's is always last.",
+      "gold": [
+        "first",
+        "last"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "shadebaker",
+        "side": -20
+      },
+      "sky": "dusk",
+      "actors": [
+        {
+          "who": "baker",
+          "at": [
+            3,
+            0
+          ],
+          "move": "idle",
+          "face": 180
+        },
+        {
+          "who": "shadebaker",
+          "at": [
+            3,
+            -4
+          ],
+          "move": "walk",
+          "to": [
+            3,
+            -1
+          ]
+        },
+        {
+          "who": "shademayor",
+          "at": [
+            1,
+            -14
+          ],
+          "move": "walk",
+          "to": [
+            1,
+            -12
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Last night, I stayed up to watch mine come home.",
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "hero",
+        "side": 15
+      },
+      "sky": "night",
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "idle",
+          "face": 20
+        }
+      ]
+    },
+    {
+      "text": "The sun came up.",
+      "place": "street",
+      "camera": {
+        "shot": "wide",
+        "on": [
+          0,
+          -3
+        ],
+        "side": -10
+      },
+      "actors": [
+        {
+          "who": "lady",
+          "at": [
+            -3.5,
+            0
+          ],
+          "move": "idle"
+        },
+        {
+          "who": "baker",
+          "at": [
+            3.5,
+            -1
+          ],
+          "move": "idle"
+        },
+        {
+          "who": "kid",
+          "at": [
+            -2,
+            2
+          ],
+          "move": "idle"
+        },
+        {
+          "who": "mailman",
+          "at": [
+            2,
+            -5
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "Every shadow in town was back where it belongs.",
+      "gold": [
+        "back"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "low",
+        "on": "kid",
+        "side": 20
+      },
+      "actors": [
+        {
+          "who": "kid",
+          "at": [
+            -2,
+            2
+          ],
+          "move": "cheer"
+        },
+        {
+          "who": "lady",
+          "at": [
+            -3.5,
+            0
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "Except mine.",
+      "say": "Except... mine.",
+      "gold": [
+        "Except mine"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "hero",
+        "side": -10
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "idle",
+          "noShadow": true
+        }
+      ]
+    },
+    {
+      "text": "I stood in the sun, and there was nothing on the ground.",
+      "gold": [
+        "nothing"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "overhead",
+        "on": "hero",
+        "side": 0
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "stare",
+          "noShadow": true
+        },
+        {
+          "who": "kid",
+          "at": [
+            2,
+            1
+          ],
+          "move": "idle"
+        }
+      ]
+    },
+    {
+      "text": "Then the mailman handed me a letter.",
+      "gold": [
+        "a letter"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "medium",
+        "on": "mailman",
+        "side": 20
+      },
+      "actors": [
+        {
+          "who": "mailman",
+          "at": [
+            3,
+            -3
+          ],
+          "move": "walk",
+          "to": [
+            1,
+            -0.6
+          ]
+        },
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "idle",
+          "look": "mailman",
+          "noShadow": true
+        }
+      ]
+    },
+    {
+      "text": "It was in my own handwriting.",
+      "gold": [
+        "my own handwriting"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "close",
+        "on": "hero",
+        "side": -12
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "stare",
+          "noShadow": true
+        }
+      ]
+    },
+    {
+      "text": "So who wrote it?",
+      "gold": [
+        "who"
+      ],
+      "place": "street",
+      "camera": {
+        "shot": "push",
+        "on": "hero",
+        "side": 10
+      },
+      "actors": [
+        {
+          "who": "hero",
+          "at": [
+            0,
+            0
+          ],
+          "move": "shrug",
+          "noShadow": true
+        }
+      ]
+    }
+  ]
+}
