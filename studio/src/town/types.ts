@@ -1,0 +1,57 @@
+export type Vec2 = [number, number]; // ground position: x (left/right), z (towards the camera is +z)
+
+export type MoveName =
+  | "idle" | "walk" | "walkBack" | "run" | "cheer" | "wave" | "shrug"
+  | "stare" | "turn" | "turnWalk" | "bump";
+
+export type ShotName = "wide" | "medium" | "close" | "push" | "track" | "low" | "overhead";
+
+export type ActorCue = {
+  who: string; // id from library.json cast
+  at: Vec2; // where the actor starts
+  to?: Vec2; // where the actor ends (walk, walkBack, run, turnWalk, bump)
+  move: MoveName;
+  face?: number; // yaw in degrees, 0 = facing the camera (+z), 180 = facing away
+  faceTo?: number; // turn: yaw at the end
+  look?: string; // another actor id to turn the head towards
+  delay?: number; // 0..1 of the beat before the move starts
+};
+
+export type Beat = {
+  text: string; // narration for this beat
+  place: string; // id from library.json places
+  camera: { shot: ShotName; on?: string | Vec2; side?: number };
+  actors: ActorCue[];
+  title?: string; // optional big text at the top of the screen
+  say?: string; // same words as text, punctuation changed to direct the voice ("Except... the dog.")
+  speed?: number; // voice pace for this beat, times the story's speed
+  pause?: number; // extra silence in seconds before this beat
+};
+
+export type TownStory = {
+  id: string;
+  title: string;
+  label?: string;
+  voice?: string;
+  speed?: number;
+  beats: Beat[];
+};
+
+export type TownTiming = {
+  fps: number;
+  duration: number;
+  beats: { start: number; end: number }[];
+  words: { start: number; end: number; word: string; chunk: number }[];
+};
+
+export type CastMember = {
+  kind: "person" | "dog";
+  about: string;
+  skin?: string; shirt?: string; pants?: string; hair?: string;
+  hairStyle?: "short" | "long" | "bald";
+  hat?: "cap" | "chef" | "tophat"; hatColor?: string;
+  extra?: "bag" | "apron" | "sash";
+  mustache?: boolean;
+  scale?: number;
+  fur?: string; ears?: string;
+};
