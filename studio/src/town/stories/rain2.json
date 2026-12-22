@@ -258,7 +258,7 @@
       ]
     },
     {
-      "text": "I was standing in the square. So was he.",
+      "text": "I was standing in the square, and so was he.",
       "place": "plaza",
       "camera": {
         "shot": "wide",
@@ -290,9 +290,9 @@
       ]
     },
     {
-      "text": "Two of me, in one town.",
+      "text": "Now there were two of me, in one town.",
       "gold": [
-        "Two of me"
+        "two of me"
       ],
       "place": "plaza",
       "camera": {

@@ -104,8 +104,8 @@ const Person: React.FC<{ m: CastMember; pose: Pose }> = ({ m, pose }) => {
         )}
         {m.hat === "chef" && (
           <group>
-            <Block p={[0, 0.66, 0]} s={[0.56, 0.16, 0.56]} c="#ffffff" />
-            <Block p={[0, 0.92, 0]} s={[0.66, 0.38, 0.66]} c="#ffffff" />
+            <Block p={[0, 0.66, 0]} s={[0.56, 0.16, 0.56]} c={m.hatColor ?? "#ffffff"} />
+            <Block p={[0, 0.92, 0]} s={[0.66, 0.38, 0.66]} c={m.hatColor ?? "#ffffff"} />
           </group>
         )}
         {m.hat === "tophat" && (

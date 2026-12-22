@@ -352,10 +352,9 @@
       ]
     },
     {
-      "text": "Mine.",
-      "say": "Mine.",
+      "text": "That shadow was mine.",
       "gold": [
-        "Mine"
+        "mine"
       ],
       "place": "plaza",
       "camera": {

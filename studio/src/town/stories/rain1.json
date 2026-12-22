@@ -262,7 +262,7 @@
     },
     {
       "text": "Then the rain started falling up.",
-      "say": "Then, the rain started falling... up.",
+      "say": "Then the rain started falling, up!",
       "gold": [
         "falling up"
       ],
@@ -282,7 +282,7 @@
             0
           ],
           "move": "stare",
-          "face": 80
+          "face": 0
         }
       ]
     },

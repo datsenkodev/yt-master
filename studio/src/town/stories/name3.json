@@ -95,9 +95,9 @@
       ]
     },
     {
-      "text": "Except Grandpa.",
+      "text": "Except for my grandpa.",
       "gold": [
-        "Grandpa"
+        "my grandpa"
       ],
       "place": "street",
       "camera": {
@@ -206,9 +206,9 @@
       ]
     },
     {
-      "text": "His.",
+      "text": "That name was his.",
       "gold": [
-        "His"
+        "his"
       ],
       "place": "plaza",
       "camera": {
@@ -230,7 +230,7 @@
       ]
     },
     {
-      "text": "Ever since, he borrows a new name every night, just to be called something.",
+      "text": "Since then, he borrows a new name every night. Just to be called something.",
       "gold": [
         "just to be called something"
       ],
@@ -278,8 +278,8 @@
       ]
     },
     {
-      "text": "Arlo.",
-      "say": "Arlo.",
+      "text": "Your name is Arlo.",
+      "say": "Your name is... Arlo.",
       "gold": [
         "Arlo"
       ],

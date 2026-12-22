@@ -141,7 +141,7 @@ export const CloudVillage: React.FC = () => (
 // Rain: thin pale streaks in a box around what the camera looks at. Every drop's height is worked
 // out from the beat's time alone (no state carried between frames), so the several browser tabs a
 // render uses all agree. "up" runs the same drops towards the sky: time running backward.
-// Drops are kept a few meters from the camera, so none comes close enough to turn into a thick
+// Drops are kept six meters from the camera, so none comes close enough to turn into a thick
 // stripe that flashes past in a frame or two.
 const DROPS = 900;
 const RAIN_BOX = { w: 26, h: 14, d: 26 };
@@ -165,7 +165,7 @@ export const Rain: React.FC<{ dir: "down" | "up"; t: number; around: THREE.Vecto
       const fall = (sy * RAIN_BOX.h + sign * RAIN_SPEED * sp * t) % RAIN_BOX.h;
       const y = (fall + RAIN_BOX.h) % RAIN_BOX.h;
       o.position.set(x, y, z);
-      const near = Math.hypot(x - around.x, y - around.y, z - around.z) < 3.2;
+      const near = Math.hypot(x - around.x, y - around.y, z - around.z) < 6;
       o.scale.setScalar(near ? 0 : 1);
       o.rotation.set(0, 0, 0.06);
       o.updateMatrix();
