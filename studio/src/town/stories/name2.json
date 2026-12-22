@@ -118,31 +118,31 @@
       "camera": {
         "shot": "track",
         "on": "stranger",
-        "side": 180
+        "side": 0
       },
       "actors": [
         {
           "who": "stranger",
           "at": [
             0,
-            2
+            -3
           ],
           "move": "walk",
           "to": [
             0,
-            -2
+            1
           ]
         },
         {
           "who": "hero",
           "at": [
             0,
-            5
+            -6.5
           ],
           "move": "walk",
           "to": [
             0,
-            1.5
+            -2.5
           ]
         }
       ]

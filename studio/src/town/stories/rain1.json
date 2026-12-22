@@ -190,14 +190,14 @@
       "camera": {
         "shot": "track",
         "on": "hero",
-        "side": 180
+        "side": 0
       },
       "actors": [
         {
           "who": "hero",
           "at": [
             0,
-            4
+            -4
           ],
           "move": "walk",
           "to": [
