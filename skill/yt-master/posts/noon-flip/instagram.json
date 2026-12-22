@@ -1,0 +1,33 @@
+{
+  "approved": true,
+  "posts": [
+    {
+      "id": "noon-flip-ig-1",
+      "platform": "instagram",
+      "file": "noon-flip-part1.mp4",
+      "caption": "On this island, gravity flips every day at noon. Everyone holds on. Today, I was running late. Part 1 of 3. A short animated story. This is fiction. #animation #shortstory #noonflip",
+      "options": {
+        "share_to_feed": true
+      }
+    },
+    {
+      "id": "noon-flip-ig-2",
+      "platform": "instagram",
+      "file": "noon-flip-part2.mp4",
+      "caption": "Everyone up here missed the noon bell once. None of them ever went back. And gravity flips back at midnight. Part 2 of 3. A short animated story. This is fiction. #animation #shortstory #noonflip",
+      "options": {
+        "share_to_feed": true
+      }
+    },
+    {
+      "id": "noon-flip-ig-3",
+      "platform": "instagram",
+      "file": "noon-flip-part3.mp4",
+      "caption": "One minute to midnight, one cloud bridge, and a twist Grandpa saw coming. Part 3 of 3. A short animated story. This is fiction. #animation #shortstory #noonflip",
+      "options": {
+        "share_to_feed": true
+      }
+    }
+  ],
+  "approved_note": "D said yes on 2026-12-22 to posting these three parts publicly on foxpost_ig with these captions."
+}
