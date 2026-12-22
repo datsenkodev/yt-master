@@ -70,3 +70,17 @@ python3 scripts/auth.py tiktok
 - TikTok media transfer (chunks): https://developers.tiktok.com/docs/en/content-posting-api-media-transfer-guide
 - TikTok tokens: https://developers.tiktok.com/docs/en/oauth-user-access-token-management
 - YouTube Data API revision history: https://developers.google.com/youtube/v3/revision_history
+
+## Posting without your PC (GitHub Actions)
+
+`.github/workflows/post.yml` runs `post.py --send` on GitHub's servers. Put the job file and its
+videos in the repo (for example `skill/yt-master/posts/noon-flip/`), with `"approved": true`.
+
+1. Add repository secrets in GitHub: Settings > Secrets and variables > Actions > New repository
+   secret: `IG_ACCESS_TOKEN`, `IG_USER_ID`, and for YouTube `YT_CLIENT_ID`, `YT_CLIENT_SECRET`,
+   `YT_REFRESH_TOKEN`. GitHub never shows them again and does not pass them to forks.
+2. Actions tab > Post videos > Run workflow, and type the job path. Works from a phone browser.
+3. The run commits each post's `remote_id` and `url` back to the job file, so a second run skips it.
+
+TikTok is not in the cloud runner yet: its refresh token changes on every refresh and would need
+somewhere to be saved back.

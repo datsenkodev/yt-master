@@ -21,6 +21,7 @@ class YouTube(Adapter):
         c = config.read_tokens("youtube") or {}
         c["client_id"] = config.env("YT_CLIENT_ID", c.get("client_id"))
         c["client_secret"] = config.env("YT_CLIENT_SECRET", c.get("client_secret"))
+        c["refresh_token"] = config.env("YT_REFRESH_TOKEN", c.get("refresh_token"))
         return c
 
     def ready(self):
