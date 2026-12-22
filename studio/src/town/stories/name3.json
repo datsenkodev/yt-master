@@ -378,7 +378,7 @@
       },
       "actors": [
         {
-          "who": "stranger",
+          "who": "arlo",
           "at": [
             -2,
             0
@@ -386,7 +386,7 @@
           "move": "cheer"
         },
         {
-          "who": "hero",
+          "who": "herotag",
           "at": [
             0,
             0.5
@@ -421,12 +421,12 @@
       "place": "street",
       "camera": {
         "shot": "close",
-        "on": "hero",
+        "on": "herotag",
         "side": 10
       },
       "actors": [
         {
-          "who": "hero",
+          "who": "herotag",
           "at": [
             0,
             0.5

@@ -282,7 +282,29 @@
     },
     "stranger": {
       "kind": "person",
-      "about": "a quiet stranger in gray with a cap (Name Thief)",
+      "about": "a quiet stranger in gray with a cap (Name Thief), wearing a name tag",
+      "skin": "#d9b08c",
+      "shirt": "#6b707c",
+      "pants": "#2b2d35",
+      "hair": "#2a2a2a",
+      "hairStyle": "short",
+      "hat": "cap",
+      "hatColor": "#3b3e48",
+      "extra": "tag"
+    },
+    "herotag": {
+      "kind": "person",
+      "about": "the narrator wearing his name tag again (Name Thief ending)",
+      "skin": "#f1c79b",
+      "shirt": "#24a69a",
+      "pants": "#2d3a66",
+      "hair": "#5a3a22",
+      "hairStyle": "short",
+      "extra": "tag"
+    },
+    "arlo": {
+      "kind": "person",
+      "about": "Arlo, the stranger, after giving the name tag back (Name Thief ending)",
       "skin": "#d9b08c",
       "shirt": "#6b707c",
       "pants": "#2b2d35",

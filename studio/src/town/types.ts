@@ -64,7 +64,7 @@ export type CastMember = {
   skin?: string; shirt?: string; pants?: string; hair?: string;
   hairStyle?: "short" | "long" | "bald";
   hat?: "cap" | "chef" | "tophat"; hatColor?: string;
-  extra?: "bag" | "apron" | "sash";
+  extra?: "bag" | "apron" | "sash" | "tag";
   mustache?: boolean;
   scale?: number;
   fur?: string; ears?: string;

@@ -62,6 +62,13 @@ const Person: React.FC<{ m: CastMember; pose: Pose }> = ({ m, pose }) => {
       {/* torso */}
       <Block p={[0, 1.33, 0]} s={[0.8, 0.86, 0.42]} c={shirt} />
       {m.extra === "apron" && <Block p={[0, 1.18, 0.215]} s={[0.66, 0.78, 0.02]} c="#ffffff" />}
+      {m.extra === "tag" && (
+        <group>
+          <Block p={[-0.16, 1.42, 0.215]} s={[0.24, 0.15, 0.02]} c="#ffffff" shadow={false} />
+          <Block p={[-0.16, 1.475, 0.222]} s={[0.24, 0.04, 0.01]} c="#d23b3b" shadow={false} />
+          <Block p={[-0.16, 1.405, 0.222]} s={[0.15, 0.02, 0.01]} c="#555555" shadow={false} />
+        </group>
+      )}
       {m.extra === "sash" && <Block p={[0, 1.38, 0.22]} s={[0.16, 1.05, 0.03]} c="#d23333" r={[0, 0, 0.62]} />}
       {m.extra === "bag" && (
         <group>
