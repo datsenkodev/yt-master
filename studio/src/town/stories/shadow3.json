@@ -49,7 +49,7 @@
       "camera": {
         "shot": "track",
         "on": "hero",
-        "side": 180
+        "side": 0
       },
       "sky": "dusk",
       "actors": [
@@ -57,14 +57,13 @@
           "who": "hero",
           "at": [
             0,
-            2
+            -3
           ],
           "move": "walk",
           "to": [
             0,
-            -2
-          ],
-          "noShadow": true
+            1
+          ]
         }
       ]
     },
@@ -239,7 +238,7 @@
             1
           ],
           "move": "stare",
-          "look": "grandpa",
+          "face": -25,
           "noShadow": true
         },
         {
@@ -356,7 +355,7 @@
       "camera": {
         "shot": "track",
         "on": "hero",
-        "side": 180
+        "side": 0
       },
       "sky": "night",
       "actors": [
@@ -364,12 +363,12 @@
           "who": "hero",
           "at": [
             0,
-            2
+            -3
           ],
           "move": "walk",
           "to": [
             0,
-            -2
+            1
           ]
         }
       ]
@@ -391,7 +390,7 @@
           "who": "hero",
           "at": [
             0,
-            -2
+            1
           ],
           "move": "idle",
           "face": 0

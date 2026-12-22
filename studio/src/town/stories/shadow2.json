@@ -90,7 +90,7 @@
             0
           ],
           "move": "stare",
-          "look": "hero",
+          "face": 25,
           "noShadow": true
         },
         {
@@ -124,7 +124,7 @@
             0
           ],
           "move": "idle",
-          "look": "hero",
+          "face": 20,
           "noShadow": true
         },
         {
