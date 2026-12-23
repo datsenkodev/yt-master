@@ -77,6 +77,11 @@ def frame_levels(x):
     n = len(y) // HOP
     fr = y[: n * HOP].reshape(n, HOP)
     db = 20 * np.log10(np.sqrt((fr ** 2).mean(axis=1)) + 1e-9)
+    # The high-pass above is done in one FFT over the whole track, and it rings: a few hundred
+    # milliseconds of digital silence after a word read as sound 30 dB down, and were reported as a
+    # breath where there was nothing at all. A frame is never louder than it is before filtering.
+    raw = np.asarray(x, dtype=np.float64)[: n * HOP].reshape(n, HOP)
+    db = np.minimum(db, 20 * np.log10(np.sqrt((raw ** 2).mean(axis=1)) + 1e-9))
     zcr = (np.abs(np.diff(np.sign(fr), axis=1)) > 0).sum(axis=1) / HOP * SR / 2
     return db, zcr
 

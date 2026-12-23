@@ -130,8 +130,78 @@ def main():
         y[start + len(ramp):stop] = 0
         if t > keep:
             cut += 1
+    extra = 0
+    for _ in range(4):  # softening edges can split a blob off a word, so look again
+        y, e = clean_with_checker(y, sr)
+        extra += e
+        if e == 0:
+            break
+    y = soften_reported_edges(y, sr)
     sf.write(path, y, sr)
-    print(f"{id_}: cut {cut} breathy tails of {len(found)} phrase ends")
+    print(f"{id_}: cut {cut} breathy tails of {len(found)} phrase ends, {extra} more breaths and hard edges")
+
+
+def soften_reported_edges(y, sr, rounds=6):
+    """Last pass: any edge check_audio still calls a click gets a 25 ms ramp right where it found it."""
+    import check_audio as ca
+    if sr != ca.SR:
+        return y
+    ramp = int(0.025 * sr)
+    for _ in range(rounds):
+        mono = y.mean(1) if y.ndim > 1 else y
+        clicks = [ts for name, ts in ca.problems(mono) if name.startswith("hard start")]
+        if not clicks:
+            break
+        for tsec in clicks[0]:
+            i = int(round(tsec * sr))
+            before = np.abs(mono[max(0, i - ramp):i]).mean() if i > 0 else 0
+            after = np.abs(mono[i:i + ramp]).mean()
+            if after >= before:  # sound starts here: fade in from a little before
+                a = max(0, i - int(0.005 * sr))
+                y[max(0, a - int(0.01 * sr)):a] = 0
+                seg = slice(a, a + ramp)
+                y[seg] = (y[seg].T * (0.5 - 0.5 * np.cos(np.linspace(0, np.pi, len(mono[seg]))))).T
+            else:  # sound stops here: fade out up to a little after
+                b = min(len(mono), i + int(0.005 * sr))
+                seg = slice(max(0, b - ramp), b)
+                y[seg] = (y[seg].T * (0.5 + 0.5 * np.cos(np.linspace(0, np.pi, len(mono[seg]))))).T
+                y[b:b + int(0.01 * sr)] = 0
+    return y
+
+
+def clean_with_checker(y, sr):
+    """Second pass with check_audio's own rules, so the fix and the check can't disagree:
+    silence every breath it would report between phrases, then soften every place where sound
+    starts or stops right next to silence (it would report those as clicks)."""
+    import check_audio as ca
+    if sr != ca.SR:
+        return y, 0
+    mono = y.mean(1) if y.ndim > 1 else y
+    _, breaths = ca.words_and_breaths(mono, release=ca.RELEASE + 4, shortest=4)
+    ramp = int(0.010 * sr)
+    for a, b in breaths:
+        a, b = int(a), int(min(b, len(mono)))
+        r = min(ramp, b - a)
+        y[a:a + r] = (y[a:a + r].T * np.linspace(1, 0, r)).T
+        y[a + r:b] = 0
+    # Soft edges: wherever sound comes out of (or goes into) at least 10 ms of near-silence, ramp it
+    # in (or out) over SOFT, so no sample jumps out of silence; the checker calls that a click.
+    mono = y.mean(1) if y.ndim > 1 else y
+    still = np.abs(mono) < ca.SILENT * 4
+    soft = int(0.015 * sr)
+    edges = 0
+    for a, b in ca.runs(still):
+        if b - a < int(0.010 * sr):
+            continue
+        if b < len(mono):  # sound starts at b
+            seg = slice(b, min(len(mono), b + soft))
+            y[seg] = (y[seg].T * (0.5 - 0.5 * np.cos(np.linspace(0, np.pi, len(mono[seg]))))).T
+            edges += 1
+        if a > 0:  # sound stops at a
+            seg = slice(max(0, a - soft), a)
+            y[seg] = (y[seg].T * (0.5 + 0.5 * np.cos(np.linspace(0, np.pi, len(mono[seg]))))).T
+            edges += 1
+    return y, len(breaths) + (edges if breaths else 0)
 
 
 if __name__ == "__main__":

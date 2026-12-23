@@ -3,8 +3,8 @@
   "title": "Name Thief, Part 2",
   "label": "FICTION",
   "style": "reel",
-  "voice": "am_puck",
-  "speed": 1.15,
+  "voice": "am_michael:0.6,am_fenrir:0.4",
+  "speed": 1.08,
   "hook": {
     "part": "Part 2",
     "line": "A stranger is wearing my name, and the town believes him.",

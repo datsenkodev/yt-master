@@ -549,7 +549,8 @@ def main():
     print(f"{sid}: {len(beats)} beats, {t:.1f}s, {len(words)} words, voice {voice}")
     # The polish's room and the voice itself leave a breathy tail on many phrase ends: cut every one.
     voice_path = os.path.join(out_dir, "voice.wav")
-    subprocess.run([sys.executable, os.path.join(HERE, "cut_tails.py"), sid, voice_path], check=True)
+    if not os.environ.get("NO_CUT_TAILS"):
+        subprocess.run([sys.executable, os.path.join(HERE, "cut_tails.py"), sid, voice_path], check=True)
     for script in ("check_audio.py", "cut_tails.py"):
         args = [voice_path] if script == "check_audio.py" else [sid, voice_path, "--check"]
         check = subprocess.run([sys.executable, os.path.join(HERE, script), *args])
