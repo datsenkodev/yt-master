@@ -96,7 +96,8 @@
             -6
           ]
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "They slip off our feet and walk away down Main Street.",
@@ -162,7 +163,8 @@
             -14
           ]
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "Nobody knows where they go at night.",
@@ -186,7 +188,8 @@
           "move": "idle",
           "face": 180
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "But every morning, before sunrise, they come back.",
@@ -240,7 +243,8 @@
             -8.5
           ]
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "The baker's shadow is always first. The mayor's is always last.",
@@ -289,7 +293,8 @@
             -12
           ]
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "Last night, I stayed up to watch mine come home.",
@@ -310,7 +315,8 @@
           "move": "idle",
           "face": 20
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "The sun came up.",

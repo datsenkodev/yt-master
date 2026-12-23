@@ -69,7 +69,8 @@
           "move": "idle",
           "face": 0
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "Grandpa read the letter and went pale.",
@@ -171,23 +172,25 @@
       "camera": {
         "shot": "track",
         "on": "hero",
-        "side": 180
+        "side": 0
       },
       "sky": "night",
       "actors": [
         {
           "who": "hero",
           "at": [
-            0,
-            2
+            1.2,
+            -3
           ],
           "move": "walk",
           "to": [
-            0,
-            -2
-          ]
+            1.2,
+            1
+          ],
+          "noShadow": true
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "Hundreds of shadows were waiting there.",
@@ -268,7 +271,8 @@
           "move": "idle",
           "face": -10
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "At night, they have a town of their own. They talk, they dance, they laugh.",
@@ -308,7 +312,8 @@
           ],
           "move": "wave"
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "Then one of them stepped out of the crowd.",
@@ -348,7 +353,8 @@
           ],
           "move": "idle"
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "That shadow was mine.",
@@ -371,7 +377,8 @@
           ],
           "move": "idle"
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "It said: I'm tired of following you.",
@@ -402,9 +409,11 @@
           ],
           "move": "idle",
           "face": 200,
-          "look": "shadow"
+          "look": "shadow",
+          "noShadow": true
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "Let me lead for one day. Then you can have me back.",
@@ -427,7 +436,8 @@
           ],
           "move": "idle"
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "Your grandpa took this deal once.",
@@ -458,14 +468,16 @@
             3.4
           ],
           "move": "idle",
-          "face": 200
+          "face": 200,
+          "noShadow": true
         }
-      ]
+      ],
+      "shadows": false
     },
     {
-      "text": "So what happened to Grandpa?",
+      "text": "So what happened to him?",
       "gold": [
-        "Grandpa"
+        "happened"
       ],
       "place": "plaza",
       "camera": {
@@ -482,9 +494,11 @@
             3.4
           ],
           "move": "stare",
-          "face": 10
+          "face": 10,
+          "noShadow": true
         }
-      ]
+      ],
+      "shadows": false
     }
   ]
 }

@@ -22,6 +22,23 @@ const browserExecutable = process.env.BROWSER_PATH || null;
 const chromiumOptions = { gl: process.env.REMOTION_GL || "angle" };
 const concurrency = process.env.CONCURRENCY ? Number(process.env.CONCURRENCY) : null;
 
+// Before anything renders: the voice must have no gasps (breathy tails after a phrase), clicks,
+// dropouts or breaths. A voice that fails is fixed and made again; it never becomes a video.
+{
+  const voice = path.resolve("public", "town", id, "voice.wav");
+  if (fs.existsSync(voice) && !args.includes("--no-check")) {
+    const venv = path.resolve("..", ".venv-media", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
+    const py = process.env.PYTHON || (fs.existsSync(venv) ? venv : process.platform === "win32" ? "python" : "python3");
+    for (const [script, extra] of [["cut_tails.py", [id, voice, "--check"]], ["check_audio.py", [voice]]]) {
+      const r = spawnSync(py, [path.resolve("scripts", script), ...extra], { stdio: "inherit" });
+      if (r.error || r.status !== 0) {
+        console.error(`VOICE: ${id}'s voice-over failed ${script} (see above). Run scripts/cut_tails.py ${id} or remake the voice.`);
+        process.exit(1);
+      }
+    }
+  }
+}
+
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
 const composition = await selectComposition({ serveUrl, id, browserExecutable, chromiumOptions });
 fs.mkdirSync(path.resolve("out"), { recursive: true });

@@ -143,7 +143,7 @@ const Shot: React.FC<{ beat: Beat; p: number; dur: number }> = ({ beat, p, dur }
       {beat.actors.map((cue, i) => {
         const m = CAST[cue.who];
         if (!m) return null;
-        return <Actor key={`${cue.who}-${i}`} m={m} pose={poseAt(cue, p, dur, i + 1, beat.actors)} noShadow={cue.noShadow} />;
+        return <Actor key={`${cue.who}-${i}`} m={m} pose={poseAt(cue, p, dur, i + 1, beat.actors)} noShadow={cue.noShadow || beat.shadows === false} />;
       })}
     </>
   );

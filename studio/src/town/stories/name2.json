@@ -343,9 +343,9 @@
       ]
     },
     {
-      "text": "So what is his name?",
+      "text": "So, any guesses?",
       "gold": [
-        "his name"
+        "guesses"
       ],
       "place": "street",
       "camera": {

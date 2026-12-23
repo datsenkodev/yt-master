@@ -547,9 +547,14 @@ def main():
     with open(os.path.join(out_dir, "timing.json"), "w", encoding="utf-8") as fh:
         json.dump(timing, fh, indent=1, ensure_ascii=False)
     print(f"{sid}: {len(beats)} beats, {t:.1f}s, {len(words)} words, voice {voice}")
-    check = subprocess.run([sys.executable, os.path.join(HERE, "check_audio.py"), os.path.join(out_dir, "voice.wav")])
-    if check.returncode:
-        sys.exit("SOUND: the voice track has a fault (see above); fix it before rendering.")
+    # The polish's room and the voice itself leave a breathy tail on many phrase ends: cut every one.
+    voice_path = os.path.join(out_dir, "voice.wav")
+    subprocess.run([sys.executable, os.path.join(HERE, "cut_tails.py"), sid, voice_path], check=True)
+    for script in ("check_audio.py", "cut_tails.py"):
+        args = [voice_path] if script == "check_audio.py" else [sid, voice_path, "--check"]
+        check = subprocess.run([sys.executable, os.path.join(HERE, script), *args])
+        if check.returncode:
+            sys.exit("SOUND: the voice track has a fault (see above); fix it before rendering.")
     if t > 59:
         print("WARNING: longer than 59 seconds, too long for a Short. Cut some beats.")
 

@@ -105,6 +105,13 @@ def hat(rng, open_=False):
     return x * np.exp(-t / (0.06 if open_ else 0.015))
 
 
+def knock():
+    """A soft, dry wooden knock on the backbeat: two short sines, no noise."""
+    n = int(0.12 * SR)
+    t = np.arange(n) / SR
+    return (np.sin(2 * np.pi * 420 * t) * 0.7 + np.sin(2 * np.pi * 690 * t) * 0.3) * np.exp(-t / 0.025)
+
+
 def snap(rng):
     n = int(0.2 * SR)
     t = np.arange(n) / SR
@@ -175,9 +182,9 @@ def compose(duration, mood="hopeful", bpm=None, seed=3):
                 if k in (0, 2):
                     add(track, kick() * 0.55, t0 + k * beat)
                 if k in (1, 3):
-                    add(track, snap(rng) * 0.16, t0 + k * beat, pan=0.05)
-            for k in range(8):
-                add(track, hat(rng, open_=(k == 7)) * (0.07 if k % 2 else 0.045), t0 + k * beat / 2, pan=0.3)
+                    add(track, knock() * 0.14, t0 + k * beat, pan=0.05)
+            # No hi-hats or noise snares: noise swelling up in the pauses between lines sounds like the
+            # narrator taking a breath. Every sound in the bed is tonal.
     track = track[: int(total * SR)]
     # gentle fade in, fade out over the last 2 seconds
     n = len(track)

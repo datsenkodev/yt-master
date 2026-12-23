@@ -41,7 +41,8 @@
           ],
           "move": "idle"
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "So I walked home to ask him why.",
@@ -56,16 +57,18 @@
         {
           "who": "hero",
           "at": [
-            0,
+            1.2,
             -3
           ],
           "move": "walk",
           "to": [
-            0,
+            1.2,
             1
-          ]
+          ],
+          "noShadow": true
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "He was out on his porch in the morning sun.",
@@ -216,7 +219,8 @@
           "face": 180,
           "noShadow": true
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "Wait, I said. Then who are you?",
@@ -324,7 +328,8 @@
           ],
           "move": "idle"
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "Waiting for someone to bring him home.",
@@ -344,7 +349,8 @@
           ],
           "move": "idle"
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "So tonight, I'm going back. Not to trade, but to bring him home.",
@@ -362,16 +368,18 @@
         {
           "who": "hero",
           "at": [
-            0,
+            1.2,
             -3
           ],
           "move": "walk",
           "to": [
-            0,
+            1.2,
             1
-          ]
+          ],
+          "noShadow": true
         }
-      ]
+      ],
+      "shadows": false
     },
     {
       "text": "Would you trust your shadow for one day?",
@@ -389,13 +397,15 @@
         {
           "who": "hero",
           "at": [
-            0,
+            1.2,
             1
           ],
           "move": "idle",
-          "face": 0
+          "face": 0,
+          "noShadow": true
         }
-      ]
+      ],
+      "shadows": false
     }
   ]
 }

@@ -33,6 +33,7 @@ export type Beat = {
   gold?: string[]; // "reel" style: words (or a few words in a row) shown in gold in the captions
   sky?: "day" | "dusk" | "night" | "rain"; // light for this beat (default day)
   rain?: "down" | "up"; // rain in this beat; "up" falls towards the sky (time running backward)
+  shadows?: false; // nobody in this beat casts a shadow (Shadow Night: every shadow has left for the night)
 };
 
 export type TownStory = {
