@@ -29,26 +29,27 @@
       "camera": {
         "shot": "medium",
         "on": "stranger",
-        "side": 15
+        "side": 45
       },
       "sky": "dusk",
       "actors": [
         {
           "who": "stranger",
           "at": [
-            -5.5,
+            -5.4,
             -0.6
           ],
           "move": "idle",
-          "face": 40
+          "face": 90
         },
         {
           "who": "hero",
           "at": [
-            -4.4,
-            1.1
+            -3.6,
+            -0.2
           ],
           "move": "idle",
+          "face": -90,
           "look": "stranger"
         }
       ]
@@ -103,7 +104,7 @@
       "camera": {
         "shot": "medium",
         "on": "grandpa",
-        "side": -15
+        "side": 30
       },
       "sky": "night",
       "actors": [
@@ -128,9 +129,9 @@
         "shot": "medium",
         "on": [
           -4.5,
-          -1.5
+          -1.4
         ],
-        "side": 10
+        "side": 50
       },
       "sky": "night",
       "actors": [
@@ -146,7 +147,7 @@
         {
           "who": "stranger",
           "at": [
-            -5.5,
+            -5.4,
             -0.6
           ],
           "move": "idle",
@@ -311,18 +312,18 @@
       "camera": {
         "shot": "close",
         "on": "stranger",
-        "side": 10
+        "side": 50
       },
       "sky": "night",
       "actors": [
         {
           "who": "stranger",
           "at": [
-            -5.5,
+            -5.4,
             -0.6
           ],
           "move": "idle",
-          "face": 40
+          "face": 60
         }
       ]
     },
@@ -332,32 +333,33 @@
       "camera": {
         "shot": "medium",
         "on": [
-          -4.8,
-          0.2
+          -4.5,
+          -0.4
         ],
-        "side": 10
+        "side": 45
       },
       "sky": "night",
       "actors": [
         {
           "who": "stranger",
           "at": [
-            -5.5,
+            -5.4,
             -0.6
           ],
           "move": "walk",
           "to": [
-            -5,
-            0
+            -4.6,
+            -0.4
           ]
         },
         {
           "who": "hero",
           "at": [
-            -4,
-            1.2
+            -3.6,
+            -0.2
           ],
           "move": "idle",
+          "face": -90,
           "look": "stranger"
         }
       ]

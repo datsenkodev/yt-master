@@ -269,26 +269,27 @@
       "camera": {
         "shot": "medium",
         "on": "stranger",
-        "side": 20
+        "side": 45
       },
       "sky": "dusk",
       "actors": [
         {
           "who": "stranger",
           "at": [
-            -5.5,
+            -5.4,
             -0.6
           ],
           "move": "idle",
-          "face": 40
+          "face": 90
         },
         {
           "who": "hero",
           "at": [
-            -4.4,
-            1.1
+            -3.6,
+            -0.2
           ],
           "move": "idle",
+          "face": -90,
           "look": "stranger"
         }
       ]
@@ -302,18 +303,18 @@
       "camera": {
         "shot": "close",
         "on": "stranger",
-        "side": 10
+        "side": 50
       },
       "sky": "dusk",
       "actors": [
         {
           "who": "stranger",
           "at": [
-            -5.5,
+            -5.4,
             -0.6
           ],
           "move": "idle",
-          "face": 30
+          "face": 60
         }
       ]
     },
@@ -326,18 +327,18 @@
       "camera": {
         "shot": "push",
         "on": "stranger",
-        "side": -10
+        "side": 40
       },
       "sky": "dusk",
       "actors": [
         {
           "who": "stranger",
           "at": [
-            -5.5,
+            -5.4,
             -0.6
           ],
           "move": "idle",
-          "face": 30
+          "face": 60
         }
       ]
     },
@@ -350,18 +351,18 @@
       "camera": {
         "shot": "close",
         "on": "hero",
-        "side": 10
+        "side": 45
       },
       "sky": "dusk",
       "actors": [
         {
           "who": "hero",
           "at": [
-            -4.4,
-            1.1
+            -3.6,
+            -0.2
           ],
           "move": "shrug",
-          "face": -40
+          "face": 40
         }
       ]
     }
