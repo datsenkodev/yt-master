@@ -1,0 +1,33 @@
+{
+  "approved": true,
+  "posts": [
+    {
+      "id": "rewind-rain-ig-1",
+      "platform": "instagram",
+      "file": "rain1.mp4",
+      "caption": "When it rains in this town, time runs backward for an hour. Today, I got caught outside and saw myself from one hour ago. What happens if he sees me? Part 1 of 3. A short animated story. This is fiction. #animation #shortstory #rewindrain",
+      "options": {
+        "share_to_feed": true
+      }
+    },
+    {
+      "id": "rewind-rain-ig-2",
+      "platform": "instagram",
+      "file": "rain2.mp4",
+      "caption": "I hid from myself in the rewind rain. Then time snapped forward, and there were two of me. Why wasn't Grandpa surprised? Part 2 of 3. A short animated story. This is fiction. #animation #shortstory #rewindrain",
+      "options": {
+        "share_to_feed": true
+      }
+    },
+    {
+      "id": "rewind-rain-ig-3",
+      "platform": "instagram",
+      "file": "rain3.mp4",
+      "caption": "Two of me, one Grandpa, and an uncle with the same mustache. Would you go back out in the rain? Part 3 of 3. A short animated story. This is fiction. #animation #shortstory #rewindrain",
+      "options": {
+        "share_to_feed": true
+      }
+    }
+  ],
+  "approved_note": "D said yes on 2026-12-23 to posting these three remade parts publicly on foxpost_ig with these captions."
+}

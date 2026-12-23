@@ -1,0 +1,33 @@
+{
+  "approved": true,
+  "posts": [
+    {
+      "id": "shadow-night-ig-1",
+      "platform": "instagram",
+      "file": "shadow1.mp4",
+      "caption": "In this town, every shadow leaves at sunset and comes back by dawn. This morning, mine didn't, and a letter came instead. So who wrote it? Part 1 of 3. A short animated story. This is fiction. #animation #shortstory #shadownight",
+      "options": {
+        "share_to_feed": true
+      }
+    },
+    {
+      "id": "shadow-night-ig-2",
+      "platform": "instagram",
+      "file": "shadow2.mp4",
+      "caption": "My shadow wants to meet me in the square tonight. Grandpa says whatever it offers, say no. So what happened to Grandpa? Part 2 of 3. A short animated story. This is fiction. #animation #shortstory #shadownight",
+      "options": {
+        "share_to_feed": true
+      }
+    },
+    {
+      "id": "shadow-night-ig-3",
+      "platform": "instagram",
+      "file": "shadow3.mp4",
+      "caption": "Grandpa had no shadow either. Would you trust your shadow for one day? Part 3 of 3. A short animated story. This is fiction. #animation #shortstory #shadownight",
+      "options": {
+        "share_to_feed": true
+      }
+    }
+  ],
+  "approved_note": "D said yes on 2026-12-23 to posting these three remade parts publicly on foxpost_ig with these captions."
+}
